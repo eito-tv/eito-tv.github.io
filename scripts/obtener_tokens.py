@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-EITO TV · Ayuda para obtener los tokens de TikTok e Instagram (solo una vez).
+EITO TV · Ayuda para obtener los tokens de TikTok, Twitch e Instagram (solo una vez).
 
 Se ejecuta en tu computadora, no en la página:
     python obtener_tokens.py tiktok
+    python obtener_tokens.py twitch
     python obtener_tokens.py instagram
 
 Te pedirá los datos de tu app, te dará un enlace para autorizar TU cuenta
@@ -64,6 +65,28 @@ def tiktok():
     print("  TIKTOK_REFRESH_TOKEN =", tok["refresh_token"])
 
 
+def twitch():
+    cid = input("Twitch Client ID: ").strip()
+    cs = input("Twitch Client secret: ").strip()
+    redirect = input("Redirect URI registrada en la app (por ejemplo http://localhost:3000): ").strip()
+    state = secrets.token_urlsafe(12)
+    url = "https://id.twitch.tv/oauth2/authorize?" + urllib.parse.urlencode({
+        "response_type": "code", "client_id": cid, "redirect_uri": redirect,
+        "scope": "moderator:read:followers", "state": state})
+    print("\n1) Abre este enlace, inicia sesión con TU canal y acepta:\n" + url)
+    print("   (Si la dirección final no carga, no importa: solo copia lo que quedó en la barra.)")
+    code = code_from(input("\n2) Pega aquí la dirección completa a la que te llevó: "))
+    tok = post("https://id.twitch.tv/oauth2/token", {
+        "client_id": cid, "client_secret": cs, "code": code,
+        "grant_type": "authorization_code", "redirect_uri": redirect})
+    if "refresh_token" not in tok:
+        sys.exit(f"Twitch respondió: {tok}")
+    print("\nGuarda estos secretos en GitHub:")
+    print("  TWITCH_CLIENT_ID     =", cid)
+    print("  TWITCH_CLIENT_SECRET = (el que ya tienes)")
+    print("  TWITCH_REFRESH_TOKEN =", tok["refresh_token"])
+
+
 def instagram():
     cid = input("Instagram App ID: ").strip()
     cs = input("Instagram App secret: ").strip()
@@ -85,7 +108,7 @@ def instagram():
 
 
 if __name__ == "__main__":
-    opts = {"tiktok": tiktok, "instagram": instagram}
+    opts = {"tiktok": tiktok, "twitch": twitch, "instagram": instagram}
     if len(sys.argv) != 2 or sys.argv[1] not in opts:
-        sys.exit("Uso: python obtener_tokens.py tiktok | instagram")
+        sys.exit("Uso: python obtener_tokens.py tiktok | twitch | instagram")
     opts[sys.argv[1]]()

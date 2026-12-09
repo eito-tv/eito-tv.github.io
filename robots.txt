@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eito-tv.github.io/sitemap.xml

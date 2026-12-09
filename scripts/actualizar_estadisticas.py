@@ -4,7 +4,7 @@ EITO TV · Actualizador de contadores de seguidores.
 
 Lo ejecuta GitHub Actions cada 15 minutos (ver .github/workflows/estadisticas.yml).
 Consulta solo fuentes oficiales y gratuitas, y escribe un archivo stats.json
-que la página lee.
+que la página lee (js/cifras.js) desde la rama "estadisticas".
 
 Reglas:
 - Nunca inventa cifras ni escribe ceros por errores.
@@ -36,11 +36,15 @@ DEFAULTS = {
     "YOUTUBE_HANDLE": "@eito_ttv",
     "TWITCH_LOGIN": "eito_ttv",
     "STEAM_ID": "76561199100788703",
+    "GITHUB_USER": "eito-tv",
 }
 
-# Archivo donde se guardan tokens renovados (TikTok / Instagram) para que
+# Archivo donde se guardan tokens renovados (TikTok / Twitch / Instagram) para que
 # el workflow actualice los secretos del repositorio. Nunca se publica.
 ROTATED_TOKENS_FILE = os.environ.get("ROTATED_TOKENS_FILE", "")
+# TikTok y Twitch entregan un token de renovación NUEVO cada vez que se usa. Si el workflow
+# no puede guardarlo (falta el secreto GH_PAT), usarlo dejaría inservible el guardado: se omiten.
+CAN_SAVE_TOKENS = bool(ROTATED_TOKENS_FILE) and os.environ.get("CAN_SAVE_TOKENS") == "1"
 
 
 class NotConfigured(Exception):
@@ -85,8 +89,10 @@ def as_count(value, *, allow_zero: bool = True) -> int:
 
 
 def save_rotated_token(name: str, value: str) -> None:
-    if not ROTATED_TOKENS_FILE or not value:
+    if not ROTATED_TOKENS_FILE or not value or not CAN_SAVE_TOKENS:
         return
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::add-mask::{value}")  # GitHub lo oculta en los registros (nunca se ve el token)
     data = {}
     if os.path.exists(ROTATED_TOKENS_FILE):
         with open(ROTATED_TOKENS_FILE, encoding="utf-8") as f:
@@ -120,22 +126,34 @@ def fetch_youtube() -> dict:
         raise RuntimeError("canal no encontrado")
     s = items[0].get("statistics", {})
     stats = {}
+    # YouTube redondea los suscriptores hacia abajo a 3 cifras significativas (así lo da la API).
     if not s.get("hiddenSubscriberCount"):
         stats["subscribers"] = as_count(s.get("subscriberCount"))
     if s.get("videoCount") is not None:
         stats["videos"] = as_count(s.get("videoCount"))
+    if s.get("viewCount") is not None:
+        stats["views"] = as_count(s.get("viewCount"))
     if not stats:
         raise RuntimeError("el canal oculta sus cifras")
     return stats
 
 
 # ---------------------------------------------------------------- Twitch
+# La documentación de "Get Channel Followers" pide un token DE USUARIO (no de aplicación):
+# https://dev.twitch.tv/docs/api/reference/#get-channel-followers
+# Por eso se usa TWITCH_REFRESH_TOKEN (se obtiene una vez con: python scripts/obtener_tokens.py twitch).
 def fetch_twitch() -> dict:
-    cid, secret = env("TWITCH_CLIENT_ID"), env("TWITCH_CLIENT_SECRET")
-    if not cid or not secret:
+    cid, secret, rt = env("TWITCH_CLIENT_ID"), env("TWITCH_CLIENT_SECRET"), env("TWITCH_REFRESH_TOKEN")
+    if not cid or not secret or not rt:
         raise NotConfigured
+    if not CAN_SAVE_TOKENS:
+        raise NotConfigured  # sin GH_PAT no se puede guardar el token renovado
     tok = http_json("https://id.twitch.tv/oauth2/token", method="POST",
-                    data={"client_id": cid, "client_secret": secret, "grant_type": "client_credentials"})
+                    data={"client_id": cid, "client_secret": secret, "grant_type": "refresh_token", "refresh_token": rt})
+    if "access_token" not in tok:
+        raise RuntimeError(tok.get("message") or "no se pudo renovar el acceso de Twitch")
+    if tok.get("refresh_token") and tok["refresh_token"] != rt:
+        save_rotated_token("TWITCH_REFRESH_TOKEN", tok["refresh_token"])
     headers = {"Client-Id": cid, "Authorization": f"Bearer {tok['access_token']}"}
     users = http_json(f"https://api.twitch.tv/helix/users?login={urllib.parse.quote(env('TWITCH_LOGIN'))}", headers=headers)
     data = users.get("data") or []
@@ -180,13 +198,15 @@ def fetch_tiktok() -> dict:
     ck, cs, rt = env("TIKTOK_CLIENT_KEY"), env("TIKTOK_CLIENT_SECRET"), env("TIKTOK_REFRESH_TOKEN")
     if not ck or not cs or not rt:
         raise NotConfigured
+    if not CAN_SAVE_TOKENS:
+        raise NotConfigured  # TikTok cambia el token en cada renovación: sin GH_PAT se perdería
     tok = http_json("https://open.tiktokapis.com/v2/oauth/token/", method="POST",
                     data={"client_key": ck, "client_secret": cs, "grant_type": "refresh_token", "refresh_token": rt})
     if "access_token" not in tok:
         raise RuntimeError(tok.get("error_description") or tok.get("error") or "no se pudo renovar el acceso")
     if tok.get("refresh_token") and tok["refresh_token"] != rt:
         save_rotated_token("TIKTOK_REFRESH_TOKEN", tok["refresh_token"])
-    j = http_json("https://open.tiktokapis.com/v2/user/info/?fields=follower_count,likes_count",
+    j = http_json("https://open.tiktokapis.com/v2/user/info/?fields=follower_count,likes_count,video_count",
                   headers={"Authorization": f"Bearer {tok['access_token']}"})
     err = (j.get("error") or {}).get("code")
     if err and err != "ok":
@@ -195,6 +215,8 @@ def fetch_tiktok() -> dict:
     stats = {"followers": as_count(user.get("follower_count"))}
     if user.get("likes_count") is not None:
         stats["likes"] = as_count(user["likes_count"])
+    if user.get("video_count") is not None:
+        stats["videos"] = as_count(user["video_count"])
     return stats
 
 
@@ -234,6 +256,33 @@ def fetch_xbox() -> dict:
     return {"gamerscore": as_count(settings.get("Gamerscore"))}
 
 
+# ---------------------------------------------------------------- GitHub (sin configurar nada)
+# En GitHub Actions ya existe GITHUB_TOKEN; sin él también funciona (límite: 60 consultas por hora).
+def fetch_github() -> dict:
+    user = env("GITHUB_USER")
+    if not user:
+        raise NotConfigured
+    headers = {"Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    base = f"https://api.github.com/users/{urllib.parse.quote(user)}"
+    profile = http_json(base, headers=headers)
+    stars, repos, page = 0, 0, 1
+    while page <= 5:  # hasta 500 repositorios públicos
+        batch = http_json(f"{base}/repos?per_page=100&type=owner&page={page}", headers=headers)
+        if not isinstance(batch, list) or not batch:
+            break
+        for r in batch:
+            if not r.get("fork"):
+                repos += 1
+                stars += as_count(r.get("stargazers_count", 0))
+        if len(batch) < 100:
+            break
+        page += 1
+    return {"stars": stars, "repos": repos, "followers": as_count(profile.get("followers", 0))}
+
+
 FETCHERS = {
     "discord": fetch_discord,
     "youtube": fetch_youtube,
@@ -242,6 +291,7 @@ FETCHERS = {
     "tiktok": fetch_tiktok,
     "instagram": fetch_instagram,
     "xbox": fetch_xbox,
+    "github": fetch_github,
 }
 
 
@@ -264,8 +314,6 @@ def build(previous: dict, only: list[str] | None = None) -> dict:
         old = previous.get(pid) or {}
         try:
             stats = fetch()
-            result[pid] = {"ok": True, "updatedAt": now_iso(), "stats": stats}
-            print(f"✓ {pid}: {stats}")
         except NotConfigured:
             print(f"· {pid}: sin configurar (se omite)")
         except Exception as e:  # noqa: BLE001 - cualquier fallo conserva el dato anterior
@@ -275,10 +323,17 @@ def build(previous: dict, only: list[str] | None = None) -> dict:
                 entry.update(updatedAt=old["updatedAt"], stats=old["stats"])  # último dato válido
             result[pid] = entry
             print(f"✗ {pid}: {msg}", file=sys.stderr)
+        else:
+            result[pid] = {"ok": True, "updatedAt": now_iso(), "stats": stats}
+            print(f"✓ {pid}: {stats}")
     return result
 
 
 def main() -> int:
+    # La consola de Windows no siempre usa UTF-8: así los símbolos ✓ ✗ → nunca rompen el script.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Actualiza stats.json de Eito TV")
     ap.add_argument("--previous", help="stats.json anterior (para conservar el último dato válido)")
     ap.add_argument("--output", default="stats.json")

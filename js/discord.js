@@ -28,8 +28,8 @@
 
   /* Contador animado de Discord.
      - En CADA carga de la página, cuando llegan las cifras, los dos contadores suben
-       juntos desde 0 hasta la cifra real en ~15 s (effects.counterSeconds), con un
-       movimiento lento y continuo que frena suave al final.
+       juntos desde 0 hasta la cifra real en effects.counterSeconds (1.6 s), con un
+       movimiento continuo que frena suave al final.
      - Si llega una cifra nueva mientras cuentan, solo cambia la meta: siguen su curva
        y su tiempo (no se reinicia ni da saltos).
      - Después, los cambios pasan del número visible al nuevo en 1.5 s.
@@ -43,7 +43,7 @@
     if (el._target === value) { el.textContent = nf.format(value); return; }
     const first = !Number.isFinite(el._shown);
     const from = first ? 0 : el._shown;
-    const secs = Math.min(30, Math.max(1, Number((CFG.effects || {}).counterSeconds) || 15));
+    const secs = Math.min(30, Math.max(1, Number((CFG.effects || {}).counterSeconds) || 1.6));
     // Igual en celular y en computadora, y también con "reducir animaciones" activado
     // (contar números no es un movimiento en pantalla; antes ese modo lo acortaba a ~2 s).
     const dur = (first ? secs : 1.5) * 1000;

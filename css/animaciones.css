@@ -4,6 +4,7 @@
    2. Entrada de la página      5. Barra RGB de la canción
    3. Efectos de la barra       6. Celular: indicador "desliza" y títulos al llegar
    Se carga después de style.css y antes de responsive.css.
+   v15: toda la entrada dura ~1.4 s (antes ~3 s): la página se ve completa casi al instante.
    Todo se anima con opacity / transform / translate / rotate (lo mueve la tarjeta gráfica).
    ========================================================= */
 
@@ -15,7 +16,7 @@
 :focus-visible{outline:2px solid #ff6b78;outline-offset:3px}
 /* Reflejo que recorre algunos botones una sola vez después de cargar. */
 .sheen-once::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);
-  transform:translateX(-130%);animation:sheen 1s var(--ease) 2.2s 1 both}
+  transform:translateX(-130%);animation:sheen 1s var(--ease) 1.2s 1 both}
 @keyframes sheen{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
 /* Resaltado de la tarjeta del juego elegido. */
 .flash{animation:flash 2.2s var(--ease) var(--fd,0ms) 1 both}
@@ -32,38 +33,38 @@
    cifras de Discord (desde abajo) → botón de Discord (desde abajo) → redes → lo demás.
    Usa "backwards": si el JavaScript falla, todo termina visible igual (es solo CSS).
    La página se puede usar desde el primer momento (no bloquea clics). */
-.backdrop{animation:fade-in 1.2s ease-out both}
-.gold-stars{animation:fade-in 1.6s ease-out .4s both}
+.backdrop{animation:fade-in .9s ease-out both}
+.gold-stars{animation:fade-in 1.2s ease-out .2s both}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
-.enter{animation:rise 1.1s var(--ease-out) var(--d,0ms) backwards}
+.enter{animation:rise .7s var(--ease-out) var(--d,0ms) backwards}
 .topnav.enter{animation-name:drop}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
 /* Aro RGB primero y luego el logo, los dos bajando desde arriba. "translate" es una
    propiedad aparte: no pisa el giro (rotate) ni el latido con la música (transform). */
-.rgb-ring{animation:spin var(--ring-time,1.5s) linear infinite,from-top 1s var(--ease-out) .3s backwards}
-.ring-glow{animation:spin var(--ring-time,1.5s) linear infinite,from-top 1.2s var(--ease-out) .3s backwards}
-.avatar{animation:logo-in 1s var(--ease-out) .62s backwards}
+.rgb-ring{animation:spin var(--ring-time,1.5s) linear infinite,from-top .7s var(--ease-out) .12s backwards}
+.ring-glow{animation:spin var(--ring-time,1.5s) linear infinite,from-top .8s var(--ease-out) .12s backwards}
+.avatar{animation:logo-in .7s var(--ease-out) .28s backwards}
 @keyframes from-top{from{opacity:0;translate:0 -34px}to{opacity:1;translate:0 0}}
 @keyframes logo-in{from{opacity:0;translate:0 -22px;scale:.94}to{opacity:1;translate:0 0;scale:1}}
 /* EITO: solo aparece (opacidad 0 → 1), sin desplazarse. Conserva su RGB. */
-h1#profileName.enter{animation:fade-in 1.3s ease-out var(--d,0ms) backwards,eito-flow 10s steps(150) infinite}
+h1#profileName.enter{animation:fade-in .8s ease-out var(--d,0ms) backwards,eito-flow 10s steps(150) infinite}
 /* Botones de juegos: entran de derecha a izquierda, de uno en uno y en su orden. */
-.game-chip{animation:from-right .9s var(--ease-out) calc(950ms + var(--i,0) * 80ms) backwards}
+.game-chip{animation:from-right .6s var(--ease-out) calc(450ms + var(--i,0) * 45ms) backwards}
 @keyframes from-right{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
 /* Reproductor: primero la caja (con su borde RGB) y después su contenido y los controles. */
-.player.enter .cover,.player.enter .player-body{animation:rise-sm .8s var(--ease-out) 1.4s backwards}
-.player.enter .controls{animation:rise-sm .8s var(--ease-out) 1.55s backwards}
+.player.enter .cover,.player.enter .player-body{animation:rise-sm .55s var(--ease-out) .68s backwards}
+.player.enter .controls{animation:rise-sm .55s var(--ease-out) .76s backwards}
 @keyframes rise-sm{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 /* Discord: cifras y botón entran desde abajo, cada uno con su propio tiempo. */
 #comunidad.enter{animation:none}
-#comunidad .hub-stats{animation:rise 1.1s var(--ease-out) 1.4s backwards}
+#comunidad .hub-stats{animation:rise .7s var(--ease-out) .62s backwards}
 /* Solo durante la carga (html sin .entered). Antes, al terminar el brillo de "Comunidad" se quitaba
    la clase y el botón VOLVÍA a esta animación de entrada: se reiniciaba con 1.55 s de retraso y
    "backwards" lo dejaba con opacidad 0 → el botón desaparecía. Igual con las tarjetas de juegos. */
-html:not(.entered) #comunidad .join-btn{animation:rise 1.1s var(--ease-out) 1.55s backwards}
-.social-card{animation:rise 1.1s var(--ease-out) calc(1650ms + var(--i,0) * 60ms) backwards}
-html:not(.entered) .game-tile{animation:rise 1s var(--ease-out) calc(2050ms + var(--i,0) * 50ms) backwards}
+html:not(.entered) #comunidad .join-btn{animation:rise .7s var(--ease-out) .7s backwards}
+.social-card{animation:rise .7s var(--ease-out) calc(780ms + var(--i,0) * 40ms) backwards}
+html:not(.entered) .game-tile{animation:rise .7s var(--ease-out) calc(1000ms + var(--i,0) * 35ms) backwards}
 
 /* ---------- 3. Efectos de la barra de navegación (se repiten en cada pulsación) ---------- */
 /* Recursos: cada botón se ilumina UNO DESPUÉS DE OTRO (retraso --fd), con un destello breve. */

@@ -1,0 +1,86 @@
+# EITO · Cifras en vivo de las redes (TikTok, YouTube, Instagram, Twitch, GitHub).
+# Cada 15 minutos consulta las APIs oficiales con tus claves (Settings > Secrets) y publica
+# stats.json en la rama "estadisticas". La página lo lee desde ahí (js/cifras.js).
+# Las claves nunca se escriben en stats.json ni en los registros.
+name: Actualizar estadisticas
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # cada 15 minutos (GitHub a veces lo retrasa unos minutos)
+    - cron: "7 9 * * *"      # una vez al día: además renueva el token de Instagram
+  workflow_dispatch:         # botón "Run workflow" en la pestaña Actions
+
+permissions:
+  contents: write            # solo para publicar la rama "estadisticas"
+
+concurrency:
+  group: estadisticas
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Descargar los scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Traer las cifras anteriores (para no perder el último dato válido)
+        run: |
+          if git fetch --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" estadisticas 2>/dev/null; then
+            git show FETCH_HEAD:stats.json > "$RUNNER_TEMP/anterior.json" || echo '{}' > "$RUNNER_TEMP/anterior.json"
+          else
+            echo '{}' > "$RUNNER_TEMP/anterior.json"
+          fi
+
+      - name: Consultar las redes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          TWITCH_REFRESH_TOKEN: ${{ secrets.TWITCH_REFRESH_TOKEN }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          OPENXBL_API_KEY: ${{ secrets.OPENXBL_API_KEY }}
+          ROTATED_TOKENS_FILE: ${{ runner.temp }}/tokens-renovados.json
+          CAN_SAVE_TOKENS: ${{ secrets.GH_PAT != '' && '1' || '0' }}
+          REFRESH_TOKENS: ${{ github.event.schedule == '7 9 * * *' && '1' || '0' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/salida"
+          python3 scripts/actualizar_estadisticas.py --previous "$RUNNER_TEMP/anterior.json" --output "$RUNNER_TEMP/salida/stats.json"
+
+      # TikTok y Twitch entregan un token de renovación nuevo en cada consulta: se guarda en Secrets
+      # para la siguiente vez. Necesita el secreto GH_PAT (token con permiso "Secrets: Read and write").
+      - name: Guardar tokens renovados
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          TOKENS: ${{ runner.temp }}/tokens-renovados.json
+        run: |
+          if [ ! -s "$TOKENS" ]; then exit 0; fi
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::Falta el secreto GH_PAT: no se pueden guardar tokens renovados."; rm -f "$TOKENS"; exit 0; fi
+          for name in $(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))))' "$TOKENS"); do
+            python3 -c 'import json,sys; sys.stdout.write(json.load(open(sys.argv[1]))[sys.argv[2]])' "$TOKENS" "$name" \
+              | gh secret set "$name" --repo "$GITHUB_REPOSITORY"
+            echo "Token renovado guardado: $name"
+          done
+          rm -f "$TOKENS"
+
+      - name: Publicar stats.json en la rama estadisticas
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/salida"
+          git init -q -b estadisticas
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git commit -q -m "Cifras $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Un solo commit que se reemplaza cada vez: la rama no crece.
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:estadisticas

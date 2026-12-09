@@ -26,7 +26,7 @@
   }
 
   /* =========================================================
-     FONDOS: carrusel con fundido cruzado (cada ~2 s)
+     FONDOS: carrusel con fundido cruzado (cada backgroundSeconds, 8 s)
      - La imagen nueva aparece ENCIMA de la anterior, que sigue visible
        debajo hasta terminar el fundido: nunca hay pantalla negra.
      - Rendimiento: cada imagen se descarga y DECODIFICA antes de mostrarse, y se
@@ -115,7 +115,7 @@
   /* =========================================================
      TARJETAS DE REDES
      ========================================================= */
-  let discordCardStat = null;   // la tarjeta de Discord muestra los miembros en vivo
+  let discordCardStat = null;   // (si alguna tarjeta usa live: 'discord', muestra los miembros del servidor)
   // Símbolos de las cifras: vectoriales, de un solo color (currentColor), nunca emojis del teléfono.
   const STAT_ICON = {
     like: '<path d="M12 20.6 4.5 13.3A4.9 4.9 0 0 1 12 6.8a4.9 4.9 0 0 1 7.5 6.5z"/>',
@@ -128,42 +128,114 @@
     trophy: '<path d="M7 2.8h10v1.7h3.4v2.8a4.4 4.4 0 0 1-4.1 4.4 5.1 5.1 0 0 1-3.1 2.9v2.6h3.1v3.2H7.7v-3.2h3.1v-2.6a5.1 5.1 0 0 1-3.1-2.9 4.4 4.4 0 0 1-4.1-4.4V4.5H7zM5.6 6.4v.9c0 .9.6 1.7 1.4 2zm12.8 0-1.4 2.9c.8-.3 1.4-1.1 1.4-2z"/>'
   };
   const statIcon = k => (STAT_ICON[k] ? `<svg class="sc-sym" viewBox="0 0 24 24" aria-hidden="true">${STAT_ICON[k]}</svg>` : '');
-  function statMarkup(st) {
+
+  /* Formato de cifras en vivo: hasta 9,999 completas ("1,590"); después "12.3 mil", "600 mil",
+     "1.2 M". Siempre se redondea HACIA ABAJO: nunca se muestra más de lo que hay. */
+  const nfInt = new Intl.NumberFormat('en-US');
+  const down1 = v => (Math.floor(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  function formatCount(n) {
+    if (n < 10000) return nfInt.format(n);
+    if (n < 1e6) { const k = n / 1000; return `${k < 100 ? down1(k) : Math.floor(k)} mil`; }
+    return `${down1(n / 1e6)} M`;
+  }
+  function timeAgo(ms) {
+    const min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (min < 2) return 'hace un momento';
+    if (min < 60) return `hace ${min} min`;
+    const h = Math.round(min / 60);
+    return h < 48 ? `hace ${h} h` : `hace ${Math.round(h / 24)} días`;
+  }
+
+  /* Cifra de una tarjeta. live = { value, at } cuando GitHub ya trajo la cifra real (js/cifras.js);
+     si no, se usa el texto escrito a mano (st.value). Sin ninguno de los dos: solo el símbolo. */
+  function statMarkup(st, live) {
     if (!st) return '';
     if (st.live === 'discord') return `<span class="sc-stat live" title="Miembros del servidor (en vivo desde Discord)"><span class="sc-num">${statIcon(st.icon)}<b data-live="discord">—</b></span><small>${esc(st.label || 'miembros')}</small></span>`;
-    // Solo símbolo (sin cifra): no se inventa ningún número.
-    if (st.value == null || st.value === '') return st.icon ? `<span class="sc-stat sym-only" title="${esc(st.title || '')}"><span class="sc-num">${statIcon(st.icon)}</span>${st.label ? `<small>${esc(st.label)}</small>` : ''}</span>` : '';
+    if (live && Number.isFinite(live.value)) {
+      const text = formatCount(live.value);
+      const title = `${nfInt.format(live.value)} ${st.label || ''} · cifra real, actualizada ${timeAgo(live.at)}`;
+      return `<span class="sc-stat live" title="${esc(title)}"><span class="sc-num">${statIcon(st.icon)}<b data-n="${live.value}">${esc(text)}</b></span>${st.label ? `<small>${esc(st.label)}</small>` : ''}</span>`;
+    }
+    // Solo símbolo (sin cifra): no se inventa ningún número. Si la cifra es "en vivo" y todavía
+    // no llegó, tampoco se muestra su texto ("seguidores" sin número no dice nada).
+    if (st.value == null || st.value === '') return st.icon ? `<span class="sc-stat sym-only" title="${esc(st.title || '')}"><span class="sc-num">${statIcon(st.icon)}</span>${st.label && !st.live ? `<small>${esc(st.label)}</small>` : ''}</span>` : '';
     return `<span class="sc-stat" title="${esc(st.title || `${st.value} ${st.label || ''}`)}"><span class="sc-num">${statIcon(st.icon)}<b data-count="${esc(st.value)}">${esc(st.value)}</b></span>${st.label ? `<small>${esc(st.label)}</small>` : ''}</span>`;
   }
-  // Cifras fijas de las tarjetas: suben de 0 a su valor cuando la tarjeta entra en pantalla (una vez).
-  // "600 mil" → número 600 + " mil"; "1,200" conserva la coma. Discord no pasa por aquí (va en vivo).
-  function countUpStats(grid) {
-    const els = $$('[data-count]', grid).map(el => {
-      const m = /^(\d[\d,.]*)(.*)$/.exec(el.dataset.count.trim());
-      return m && { el, n: Number(m[1].replace(/[,.]/g, '')), sep: /,/.test(m[1]), rest: m[2] };
-    }).filter(x => x && x.n > 0);
-    if (!els.length || REDUCED.matches || !('IntersectionObserver' in window)) return;
-    const fmt = (x, v) => (x.sep ? v.toLocaleString('en-US') : String(v)) + x.rest;
-    els.forEach(x => { x.el.textContent = fmt(x, 0); });
-    const run = (x, delay) => {
-      const dur = 1600; let t0 = 0;
-      const step = now => {
-        if (!t0) t0 = now + delay;
-        const p = Math.min(1, Math.max(0, (now - t0) / dur));
-        x.el.textContent = fmt(x, Math.round(x.n * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) requestAnimationFrame(step); else x.el.classList.add('counted');
-      };
-      requestAnimationFrame(step);
-    };
-    let k = 0;
-    const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      const x = els.find(v => v.el === e.target);
-      if (x) run(x, (k++ % 6) * 110);
-    }), { threshold: 0.6 });
-    els.forEach(x => io.observe(x.el));
+
+  /* Conteo de las cifras: suben de 0 a su valor cuando la tarjeta entra en pantalla, una sola vez.
+     Escritas a mano: "600 mil" → 600 + " mil"; "1,200" conserva la coma. En vivo: data-n (número
+     exacto) con el formato de arriba. Si una cifra en vivo llega cuando la tarjeta ya contó, se
+     cambia sin repetir el conteo. */
+  const counted = new WeakSet();   // tarjetas que ya hicieron su conteo
+  let countIO = null, countK = 0;
+  function parseCount(el) {
+    if (el.dataset.n) return { n: Number(el.dataset.n), fmt: formatCount };
+    const m = /^(\d[\d,]*)(.*)$/.exec((el.dataset.count || '').trim());
+    if (!m) return null;
+    const sep = /,/.test(m[1]), rest = m[2];
+    return { n: Number(m[1].replace(/,/g, '')), fmt: v => (sep ? nfInt.format(v) : String(v)) + rest };
   }
+  function runCount(el) {
+    const x = parseCount(el);
+    if (!x || !(x.n > 0)) return;
+    const dur = 1400; let t0 = 0;
+    const step = now => {
+      if (!el.isConnected) return;                 // la cifra se reemplazó por una nueva
+      if (!t0) t0 = now;
+      const p = Math.min(1, (now - t0) / dur);
+      el.textContent = x.fmt(Math.round(x.n * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step); else el.classList.add('counted');
+    };
+    el.textContent = x.fmt(0);
+    requestAnimationFrame(step);
+  }
+  function prepareCount(el, card) {
+    if (!el || counted.has(card) || REDUCED.matches || !('IntersectionObserver' in window)) return;
+    const x = parseCount(el);
+    if (!x || !(x.n > 0)) return;
+    el.textContent = x.fmt(0);
+    if (!countIO) countIO = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      countIO.unobserve(e.target);
+      const c = e.target.closest('.social-card'); if (c) counted.add(c);
+      setTimeout(() => runCount(e.target), (countK++ % 6) * 110);
+    }), { threshold: 0.6 });
+    countIO.observe(el);
+  }
+
+  /* Cifras en vivo (las trae js/cifras.js desde stats.json). */
+  const socialCards = {};   // id → { card, s, shown }
+  const LIVE_LABELS = { followers: 'seguidores', likes: 'likes', subscribers: 'suscriptores', videos: 'videos', views: 'vistas',
+    posts: 'publicaciones', stars: 'estrellas', repos: 'repositorios', level: 'nivel', games: 'juegos', friends: 'amigos', gamerscore: 'Gamerscore' };
+  const livePlatform = s => (s && s.stat && typeof s.stat.live === 'string' && s.stat.live.includes('.') ? s.stat.live.split('.') : null);
+  /* Fila de cifras dentro del panel desplegable: todas las que haya de esa red. */
+  function liveRowInner(pid) {
+    const p = (E.liveData || {})[pid];
+    if (!p) return '';
+    const items = Object.entries(p.stats).filter(([k]) => LIVE_LABELS[k])
+      .map(([k, v]) => `<span><b>${esc(formatCount(v))}</b> ${esc(LIVE_LABELS[k])}</span>`);
+    return items.length ? `${items.join('')}<small><i aria-hidden="true"></i>Cifras reales · actualizadas ${esc(timeAgo(p.at))}</small>` : '';
+  }
+  function applyLiveStats(data) {
+    Object.values(socialCards).forEach(entry => {
+      const ref = livePlatform(entry.s);
+      if (!ref) return;
+      const p = data[ref[0]];
+      const v = p && p.stats[ref[1]];
+      if (!Number.isFinite(v) || entry.shown === v) return;
+      entry.shown = v;
+      const tpl = document.createElement('template');
+      tpl.innerHTML = statMarkup(entry.s.stat, { value: v, at: p.at }).trim();
+      const el = tpl.content.firstElementChild;
+      const old = $('.sc-stat', entry.card);
+      if (!el || !old) return;
+      const oldNum = $('b', old); if (oldNum && countIO) countIO.unobserve(oldNum);
+      old.replaceWith(el);
+      prepareCount($('b[data-n]', el), entry.card);
+    });
+    $$('[data-live-row]').forEach(row => { row.innerHTML = liveRowInner(row.dataset.liveRow); row.hidden = !row.innerHTML; });
+  }
+
   function renderSocials() {
     const grid = $('#socialGrid');
     if (!grid) return;
@@ -171,7 +243,7 @@
     (CFG.socials || []).forEach((s, i) => {
       const url = (s.id === 'github' && LINKS.githubAutoexec) || LINKS[s.urlKey || s.id] || '';
       const card = document.createElement('article');
-      card.className = `social-card ${s.id}${s.stat ? ' has-stat' : ''}`;
+      card.className = `social-card ${s.theme || s.id}${s.theme ? ` ${s.id}` : ''}${s.stat ? ' has-stat' : ''}`;
       card.style.setProperty('--i', i);
       const inside = `
           <span class="sc-icon"><img src="assets/${esc(s.icon)}" alt="" width="30" height="30"></span>
@@ -185,6 +257,7 @@
       if (s.direct && url) {
         card.classList.add('direct');
         card.innerHTML = `<a class="sc-head" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir mi perfil de ${esc(s.name)} (${esc(s.user)})" data-tap>${inside}</a>`;
+        socialCards[s.id] = { card, s, shown: null };
         frag.appendChild(card);
         return;
       }
@@ -192,17 +265,25 @@
         <button class="sc-head" type="button" aria-expanded="false" aria-controls="panel-${s.id}" data-tap>${inside}
         </button>
         <div class="expand" id="panel-${s.id}"><div class="expand-inner"></div></div>`;
-      makeExpander(card, $('.sc-head', card), $('.expand', card), () => `
-        <div class="qr-act">
+      const lp = livePlatform(s);
+      makeExpander(card, $('.sc-head', card), $('.expand', card), () => {
+        const row = lp ? liveRowInner(lp[0]) : '';
+        return `
+        ${lp ? `<div class="sc-live" data-live-row="${esc(lp[0])}"${row ? '' : ' hidden'}>${row}</div>` : ''}
+        <div class="qr-act${url ? '' : ' no-qr'}">
           ${url ? `<div class="qr-box">${qrMarkup(url, `Código QR de ${s.name}`)}<small>Escanea para abrir</small></div>` : ''}
           <div class="acts">${actionsMarkup({ url, app: s.app, appLabel: s.appLabel, appUri: s.appUri, steamClient: s.steamClient, copy: s.copy })}</div>
         </div>
-        ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}`);
+        ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}`;
+      });
       if (s.stat && s.stat.live === 'discord') E.discordCardStat = discordCardStat = $('[data-live="discord"]', card);
+      socialCards[s.id] = { card, s, shown: null };
       frag.appendChild(card);
     });
     grid.replaceChildren(frag);
-    countUpStats(grid);
+    Object.values(socialCards).forEach(({ card }) => prepareCount($('b[data-count], b[data-n]', card), card));
+    // Si las cifras en vivo llegaron antes de pintar las tarjetas, se aplican ya.
+    if (E.liveData) applyLiveStats(E.liveData);
   }
 
   /* =========================================================
@@ -223,22 +304,28 @@
     book: '<path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8V19c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13.5"/>'
   };
   const resIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${RES_ICON[k] || RES_ICON.cfg}</svg>`;
+  /* Solo se muestran los recursos que existen (con archivo o enlace): nada de "Próximamente".
+     Si no queda ninguno (ni guías), se oculta la tarjeta entera y su botón en la barra. */
   function renderResources() {
     const grid = $('#resourceGrid');
     if (!grid) return;
-    const list = CFG.resources || [];
+    const list = (CFG.resources || []).filter(r => r && (r.file || r.url));
+    const guideList = (CFG.guides || []).filter(g => g && g.url);
+    const card = $('#recursos');
+    if (!list.length && !guideList.length) {
+      if (card) card.hidden = true;
+      const link = $('.nav-links a[data-nav="recursos"]'); if (link) link.hidden = true;
+      return;
+    }
+    grid.classList.toggle('few', list.length > 0 && list.length <= 2);
     grid.innerHTML = list.map((r, i) => `
       <div class="res-tile${r.id === 'autoexec' ? ' featured' : ''}" data-i="${i}" title="${esc(r.title)} · ${esc(r.desc || '')}">
         <span class="res-icon">${resIcon(r.icon)}</span>
-        <b>${esc(r.short || r.title)}</b>
-        <span class="res-state">${r.file ? 'Comprobando…' : r.url ? 'Abrir' : 'Próximamente'}</span>
-        ${r.url ? `<a class="res-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${esc(r.title)}"></a>`
-          : `<button class="res-link" type="button" data-soon="${i}" aria-label="${esc(r.title)}: próximamente"></button>`}
+        <span class="res-text"><b>${esc(r.short || r.title)}</b>${r.desc ? `<span class="res-desc">${esc(r.desc)}</span>` : ''}</span>
+        <span class="res-state">${r.file ? 'Comprobando…' : esc(r.action || 'Abrir')}</span>
+        ${r.url ? `<a class="res-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(r.action || 'Abrir')}: ${esc(r.title)}"></a>`
+          : `<span class="res-link" aria-hidden="true"></span>`}
       </div>`).join('');
-    grid.addEventListener('click', e => {
-      const b = e.target.closest('[data-soon]');
-      if (b) toast(`${list[Number(b.dataset.soon)].title}: todavía no está disponible. Próximamente.`, 'info', 3200);
-    });
     list.forEach(async (r, i) => {
       if (!r.file) return;
       const tile = $(`.res-tile[data-i="${i}"]`, grid);
@@ -247,15 +334,19 @@
         tile.classList.add('ready');
         $('.res-state', tile).textContent = 'Descargar';
         $('.res-link', tile).outerHTML = `<a class="res-link" href="${esc(r.file)}" download="${esc(name)}" aria-label="Descargar ${esc(name)}"></a>`;
+      } else if (r.url) {
+        $('.res-state', tile).textContent = r.action || 'Abrir';
       } else {
-        $('.res-state', tile).textContent = 'Próximamente';
+        tile.remove();                               // el archivo no está: no se muestra
+        grid.classList.toggle('few', $$('.res-tile', grid).length <= 2);
       }
     });
 
     const guides = $('#guideGrid');
-    if (guides) guides.innerHTML = (CFG.guides || []).map(g => g.url
-      ? `<a class="guide-chip is-link pressable" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(g.title)}</b><span>${esc(g.sub)}</span></a>`
-      : `<span class="guide-chip"><b>${esc(g.title)}</b><span>${esc(g.sub)} · Próximamente</span></span>`).join('');
+    if (guides) {
+      guides.innerHTML = guideList.map(g => `<a class="guide-chip is-link pressable" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(g.title)}</b><span>${esc(g.sub)}</span></a>`).join('');
+      guides.hidden = !guideList.length;
+    }
   }
 
   /* =========================================================
@@ -292,8 +383,8 @@
         <div class="gd-art">${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.name)}" decoding="async">` : ''}<span class="gd-logo">${logoImg(g)}</span></div>
         <div class="gd-info">
           <h3>${esc(g.name)}</h3>
-          <p>${p.url || p.copy ? esc(p.label || 'Mi perfil') + (p.copy ? ` · <b>${esc(p.copy)}</b>` : '') : 'Perfil próximamente: todavía no hay un enlace configurado para este juego.'}</p>
-          <div class="acts">${actions.join('') || '<span class="soon">Perfil próximamente</span>'}</div>
+          <p>${p.url || p.copy ? esc(p.label || 'Mi perfil') + (p.copy ? ` · <b>${esc(p.copy)}</b>` : '') : esc(g.blurb || 'Uno de mis juegos favoritos.')}</p>
+          ${actions.length ? `<div class="acts">${actions.join('')}</div>` : ''}
         </div>
         <button class="gd-close pressable" type="button" aria-label="Cerrar ficha">×</button>
       </div>`;
@@ -336,7 +427,7 @@
       list.classList.add(cls);
       lightsT = setTimeout(() => list.classList.remove(cls), ordered.length * STEP + 1200);
     };
-    if (nav) go(); else setTimeout(go, 2600);   // al cargar: cuando ya terminaron de aparecer los botones
+    if (nav) go(); else setTimeout(go, 1300);   // al cargar: cuando ya terminaron de aparecer los botones
   }
 
   function renderGames() {
@@ -372,7 +463,9 @@
     // Perfiles de juegos
     const row = $('#gameProfiles');
     if (row) {
-      row.innerHTML = (CFG.gameProfiles || []).map((g, i) => {
+      // Solo perfiles con enlace o algo que copiar (sin "Perfil próximamente").
+      row.innerHTML = (CFG.gameProfiles || []).map((g, i) => (g.url || g.copy ? i : -1)).filter(i => i >= 0).map(i => {
+        const g = CFG.gameProfiles[i];
         const state = g.url || g.copy ? (g.detail || 'Ver perfil') : 'Perfil próximamente';
         const hint = g.url ? `Abrir mi perfil de ${g.name}` : g.copy ? `Copiar ${g.copy}` : `${g.name}: perfil próximamente`;
         return `<button class="gp-btn pressable${g.url || g.copy ? '' : ' soon'}${g.copy && !g.url ? ' copyable' : ''}" type="button" data-i="${i}" style="--c:${esc(g.color || '#7fd6ff')}" title="${esc(hint)}" aria-label="${esc(hint)}" data-tap>
@@ -417,10 +510,8 @@
     if (!grid) return;
     const clips = (CFG.clips || []).filter(c => c && (c.video || c.url));
     if (!clips.length) {
-      // Un solo contenedor discreto, con forma de pantalla lista para videos (sin videos inventados).
-      grid.innerHTML = `<div class="clip-empty panel">
-        <span class="clip-frame" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><i></i></span>
-        <div><span class="soon-tag">PRÓXIMAMENTE</span><b>Mis mejores jugadas</b><span>Próximamente encontrarás aquí mis mejores jugadas.</span></div></div>`;
+      // Sin clips todavía: la sección no se muestra (nada de "Próximamente").
+      const sec = $('#clips'); if (sec) sec.hidden = true;
       return;
     }
     grid.innerHTML = clips.map((c, i) => `
@@ -461,5 +552,5 @@
     }, true);
   }
 
-  Object.assign(E, { renderProfile, startBackgrounds, renderDiscordHub, renderSocials, renderResources, renderGames, renderClips, setupTapGuard, lightUpChips, selectGame });
+  Object.assign(E, { renderProfile, startBackgrounds, renderDiscordHub, renderSocials, renderResources, renderGames, renderClips, setupTapGuard, lightUpChips, selectGame, applyLiveStats, formatCount });
 })();

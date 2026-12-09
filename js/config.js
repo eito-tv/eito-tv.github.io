@@ -9,7 +9,7 @@
     /* ---------- Perfil ---------- */
     profile: {
       name: 'E I T O',
-      subtitle: 'Página hecha por mí',
+      subtitle: 'Gaming, configs y comunidad en español',
       tagline: 'GAMING · CONFIGURACIONES · COMUNIDAD',
       // Imagen superior dentro del aro RGB: el logo oficial de EITO (no se deforma).
       logo: 'assets/perfil/eito-logo.webp',
@@ -35,7 +35,10 @@
       githubAutoexec: '',
       spotifyProfile: 'https://open.spotify.com/user/mwsxfj27v8s7nly1zycgg9m4a', // (dato anterior, sin uso)
       spotify: 'https://open.spotify.com/user/mwsxfj27v8s7nly1zycgg9m4a?si=f853d8a4ec444426',
-      x: 'https://x.com/Lixy_TTV'
+      x: 'https://x.com/Lixy_TTV',
+      // Discord personal (para que te manden solicitud de amistad). Vacío = la tarjeta solo
+      // copia tu usuario. Cuando lo tengas, pega aquí tu enlace (por ejemplo https://discord.com/users/TU_ID).
+      discordPersonal: ''
     },
 
     /* ---------- Discord (sección destacada) ---------- */
@@ -48,30 +51,38 @@
     /* ---------- Tarjetas de redes (en este orden) ----------
        app: true  → muestra "Abrir en la aplicación" en móvil.
        copy: lista de { label, value, msg } que se pueden copiar.
-       stat: el dato que se ve a la derecha de la tarjeta (texto fijo, escrito a mano):
-             { value: '600 mil', label: 'likes' }. Sin stat = no se muestra nada.
-             Discord usa { live: 'discord' }: miembros reales del servidor, en vivo.
+       stat: el dato que se ve a la derecha de la tarjeta:
+             { value: '600 mil', label: 'likes' } → texto escrito a mano (respaldo).
+             live: 'plataforma.dato' (p. ej. 'tiktok.likes') → si GitHub ya trajo esa cifra
+             (ver liveStats más abajo), se muestra la real con un punto verde; si no, el texto a mano.
+             Sin value ni cifra en vivo = solo el símbolo.
              icon: símbolo junto a la cifra (like, award, star, person, medal, trophy, members, playlist).
-       direct: true → toda la tarjeta es un enlace que abre el perfil (sin panel desplegable).
-       Instagram ya no aparece en las tarjetas (su enlace sigue guardado en links). */
+       theme: colores de otra red (la tarjeta de Discord personal usa los de Discord).
+       direct: true → toda la tarjeta es un enlace que abre el perfil (sin panel desplegable). */
     socials: [
       { id: 'tiktok', name: 'TikTok', user: '@eito_mvp', icon: 'tiktok.svg', app: true,
-        stat: { value: '600 mil', label: 'likes', icon: 'like' },
+        stat: { value: '600 mil', label: 'likes', icon: 'like', live: 'tiktok.likes' },
         copy: [{ label: 'Copiar usuario', value: '@eito_mvp', msg: 'Usuario de TikTok copiado' }] },
+      { id: 'instagram', name: 'Instagram', user: '@edwin_eito', icon: 'instagram.svg', app: true,
+        stat: { label: 'seguidores', icon: 'person', title: 'Mi Instagram', live: 'instagram.followers' },
+        copy: [{ label: 'Copiar usuario', value: '@edwin_eito', msg: 'Usuario de Instagram copiado' }] },
+      { id: 'github', name: 'GitHub', user: 'eito-tv', icon: 'github.svg', urlKey: 'github',
+        stat: { value: '9', label: 'estrellas', icon: 'star', live: 'github.stars' },
+        copy: [{ label: 'Copiar usuario', value: 'eito-tv', msg: 'Usuario de GitHub copiado' }] },
       { id: 'steam', name: 'Steam', user: 'E I T O TT', icon: 'steam.svg', steamClient: true,
         stat: { value: '8', label: 'premios de la comunidad', icon: 'award' },
         copy: [{ label: 'Copiar URL', value: 'link', msg: 'URL de Steam copiada' },
                { label: 'Copiar código de amigo', value: '1140522975', msg: 'Código de amigo de Steam copiado' }] },
+      { id: 'twitch', name: 'Twitch', user: 'eito_ttv', icon: 'twitch.svg', app: true,
+        stat: { value: '50', label: 'seguidores', icon: 'person', live: 'twitch.followers' },
+        copy: [{ label: 'Copiar canal', value: 'eito_ttv', msg: 'Canal de Twitch copiado' }] },
+      { id: 'youtube', name: 'YouTube', user: '@eito_ttv', icon: 'youtube.svg', app: true,
+        stat: { value: '200', label: 'suscriptores', icon: 'person', live: 'youtube.subscribers' },
+        copy: [{ label: 'Copiar identificador', value: '@eito_ttv', msg: 'Identificador de YouTube copiado' }] },
       { id: 'xbox', name: 'Xbox', user: 'Eito TTV', icon: 'xbox.svg',
         stat: { value: '1,200', label: 'seguidores', icon: 'medal' },
         note: 'Xbox pide iniciar sesión para ver perfiles.',
         copy: [{ label: 'Copiar gamertag', value: 'Eito TTV', msg: 'Gamertag de Xbox copiado' }] },
-      { id: 'github', name: 'GitHub', user: 'eito-tv', icon: 'github.svg', urlKey: 'github',
-        stat: { value: '9', label: 'estrellas', title: '9 estrellas', icon: 'star' },
-        copy: [{ label: 'Copiar usuario', value: 'eito-tv', msg: 'Usuario de GitHub copiado' }] },
-      { id: 'youtube', name: 'YouTube', user: '@eito_ttv', icon: 'youtube.svg', app: true,
-        stat: { value: '200', label: 'seguidores', icon: 'person' },
-        copy: [{ label: 'Copiar identificador', value: '@eito_ttv', msg: 'Identificador de YouTube copiado' }] },
       // Spotify y X: panel desplegable como GitHub (QR + abrir en la app + navegador + copiar enlace).
       // appUri: dirección que abre la app de escritorio si está instalada (en celular se usa el enlace web,
       // que Android/iPhone abren en la app). X no tiene una para computadora: ahí abre la web.
@@ -86,13 +97,12 @@
       { id: 'playstation', name: 'PlayStation', user: 'Eito-MVP', icon: 'playstation.svg',
         stat: { icon: 'trophy', title: 'Trofeos y comunidad de PlayStation' },
         copy: [{ label: 'Copiar ID online', value: 'Eito-MVP', msg: 'ID de PlayStation copiado' }] },
-      { id: 'twitch', name: 'Twitch', user: 'eito_ttv', icon: 'twitch.svg', app: true,
-        stat: { value: '50', label: 'seguidores', icon: 'person' },
-        copy: [{ label: 'Copiar canal', value: 'eito_ttv', msg: 'Canal de Twitch copiado' }] },
-      { id: 'discord', name: 'Discord', user: 'Servidor E I T O', icon: 'discord.svg', app: true, urlKey: 'discordInvite',
-        stat: { live: 'discord', label: 'miembros', icon: 'members' },
-        copy: [{ label: 'Copiar invitación', value: 'link', msg: 'Invitación de Discord copiada' },
-               { label: 'Copiar mi usuario', value: 'eitotv', msg: 'Usuario de Discord copiado' }] }
+      // Discord personal: el servidor ya tiene su propio bloque arriba; esta tarjeta es para
+      // mandarte solicitud de amistad. Con links.discordPersonal vacío solo copia tu usuario.
+      { id: 'discord-amigo', theme: 'discord', name: 'Discord', user: 'eitotv', icon: 'discord.svg', app: true, urlKey: 'discordPersonal',
+        stat: { icon: 'person', label: 'agrégame', title: 'Mándame solicitud de amistad en Discord' },
+        note: 'Para agregarme: copia mi usuario y en Discord ve a Amigos › Añadir amigo.',
+        copy: [{ label: 'Copiar mi usuario', value: 'eitotv', msg: 'Usuario de Discord copiado' }] }
     ],
 
     /* ---------- Perfiles de juegos ----------
@@ -161,8 +171,8 @@
       { game: 'Minecraft', desktop: 'assets/fondos/mc-noche-pc.webp', mobile: 'assets/fondos/mc-noche-movil.webp' },
       { game: 'Left 4 Dead 2', desktop: 'assets/fondos/l4d2-puente-pc.webp', mobile: 'assets/fondos/l4d2-puente-movil.webp' }
     ],
-    backgroundSeconds: 2,   // cada cuánto cambia el fondo (en segundos)
-    backgroundFade: 1.2,    // duración del fundido cruzado (en segundos)
+    backgroundSeconds: 8,   // cada cuánto cambia el fondo (en segundos)
+    backgroundFade: 1.6,    // duración del fundido cruzado (en segundos)
 
     /* ---------- Música (reproductor propio con archivos locales) ----------
        Pon tus canciones en assets/audio/ y añádelas a "tracks".
@@ -190,16 +200,18 @@
 
     /* ---------- Recursos de Left 4 Dead 2 ----------
        file: archivo dentro del proyecto (botón Descargar, solo si existe).
-       url: enlace externo (botón Abrir). Ambos vacíos = Próximamente. */
+       url: enlace externo (botón con el texto de "action", o "Abrir").
+       Ambos vacíos = el recurso NO se muestra (así la página no se llena de "Próximamente").
+       Con 1 o 2 recursos se ven como tarjetas anchas con su descripción; con 3 o más, en cuadrícula. */
     resources: [
-      { id: 'autoexec', title: 'Mi autoexec.cfg', short: 'Autoexec.cfg', desc: 'Mi configuración personal lista para copiar a la carpeta cfg.', file: '', url: '', tag: 'CFG', icon: 'cfg' },
+      { id: 'autoexec', title: 'Autoexec sencillo', short: 'Autoexec sencillo', desc: 'Mi autoexec de L4D2 listo para copiar: null movement, red y LERP, FOV, viewmodel y glows.', file: '', url: 'https://github.com/eito-tv/Autoexec-sencillon', action: 'Ver en GitHub', tag: 'CFG', icon: 'cfg' },
       { title: 'Configuraciones competitivas', short: 'Competitivo', desc: 'Ajustes para versus y partidas competitivas.', file: '', url: '', tag: 'VERSUS', icon: 'target' },
       { title: 'Packs de mods', short: 'Mods', desc: 'Mods que uso y recomiendo.', file: '', url: '', tag: 'MODS', icon: 'crate' },
       { title: 'HUDs', short: 'HUDs', desc: 'Interfaces limpias y fáciles de leer.', file: '', url: '', tag: 'HUD', icon: 'hud' },
       { title: 'Optimizaciones', short: 'Optimización', desc: 'Más FPS y menos tirones en PC.', file: '', url: '', tag: 'FPS', icon: 'bolt' },
       { title: 'Guías y tutoriales', short: 'Guías', desc: 'Paso a paso, explicado fácil.', file: '', url: '', tag: 'GUÍA', icon: 'book' }
     ],
-    // Otras guías (PC en general). url vacía = Próximamente.
+    // Otras guías (PC en general). url vacía = no se muestra.
     guides: [
       { title: 'WINDOWS', sub: 'Optimización', url: '' },
       { title: 'NVIDIA', sub: 'Configuración', url: '' },
@@ -215,8 +227,19 @@
       discordSeconds: 60     // cada cuánto se vuelve a consultar Discord (solo con la página a la vista)
     },
 
+    /* ---------- Cifras en vivo de las demás redes ----------
+       GitHub Actions (.github/workflows/estadisticas.yml) consulta TikTok, YouTube, Instagram,
+       Twitch y GitHub cada 15 minutos con tus claves guardadas en Secrets y publica stats.json
+       en la rama "estadisticas". La página lo lee de aquí. Las claves NUNCA llegan a la página.
+       Si una cifra no existe o es más vieja que maxAgeHours, se usa la escrita a mano. */
+    liveStats: {
+      url: 'https://raw.githubusercontent.com/eito-tv/eito-tv.github.io/estadisticas/stats.json',
+      refreshMinutes: 5,     // cada cuánto la página vuelve a leer el archivo (solo a la vista)
+      maxAgeHours: 72
+    },
+
     /* ---------- Clips de mis partidas ----------
-       Sección preparada al final de la página. Vacía = muestra "Próximamente".
+       Sección al final de la página. Vacía = la sección no se muestra.
        Cada clip: { title, game, thumb, video } o { title, game, thumb, url }
        · video: archivo propio (ej. 'assets/clips/clutch-l4d2.mp4') → se reproduce en la página.
        · url: enlace a YouTube/TikTok/Twitch → se abre en otra pestaña.
@@ -230,7 +253,7 @@
       goldStars: true,       // estrellas doradas de cuatro puntas (entre el fondo y el contenido)
       maxStarsDesktop: 46,   // v13: con música se ven todas; en pausa, unas 3/4
       maxStarsMobile: 22,
-      counterSeconds: 15,    // duración del conteo de Discord (de 0 a la cifra real, en cada carga)
+      counterSeconds: 1.6,   // duración del conteo de Discord (de 0 a la cifra real, en cada carga)
       ringSeconds: 1.5,      // una vuelta del aro RGB del logo (celular y computadora)
       ringSecondsReduced: 3  // la misma vuelta si el sistema pide "reducir animaciones" (más calmado, pero gira)
     }
