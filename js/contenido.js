@@ -129,13 +129,13 @@
   };
   const statIcon = k => (STAT_ICON[k] ? `<svg class="sc-sym" viewBox="0 0 24 24" aria-hidden="true">${STAT_ICON[k]}</svg>` : '');
 
-  /* Formato de cifras en vivo: hasta 9,999 completas ("1,590"); después "12.3 mil", "600 mil",
+  /* Formato de cifras en vivo: hasta 9,999 completas ("1,590"); después "12.3 mil", "739.1 mil",
      "1.2 M". Siempre se redondea HACIA ABAJO: nunca se muestra más de lo que hay. */
   const nfInt = new Intl.NumberFormat('en-US');
   const down1 = v => (Math.floor(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
   function formatCount(n) {
     if (n < 10000) return nfInt.format(n);
-    if (n < 1e6) { const k = n / 1000; return `${k < 100 ? down1(k) : Math.floor(k)} mil`; }
+    if (n < 1e6) return `${down1(n / 1000)} mil`;
     return `${down1(n / 1e6)} M`;
   }
   function timeAgo(ms) {
@@ -153,13 +153,25 @@
     if (st.live === 'discord') return `<span class="sc-stat live" title="Miembros del servidor (en vivo desde Discord)"><span class="sc-num">${statIcon(st.icon)}<b data-live="discord">—</b></span><small>${esc(st.label || 'miembros')}</small></span>`;
     if (live && Number.isFinite(live.value)) {
       const text = formatCount(live.value);
-      const title = `${nfInt.format(live.value)} ${st.label || ''} · cifra real, actualizada ${timeAgo(live.at)}`;
-      return `<span class="sc-stat live" title="${esc(title)}"><span class="sc-num">${statIcon(st.icon)}<b data-n="${live.value}">${esc(text)}</b></span>${st.label ? `<small>${esc(st.label)}</small>` : ''}</span>`;
+      // Segunda cifra opcional (stat.also), p. ej. TikTok: likes arriba y seguidores debajo.
+      const key2 = st.also && typeof st.also.live === 'string' ? st.also.live.split('.')[1] : '';
+      const v2 = key2 && live.stats ? live.stats[key2] : undefined;
+      const extra = Number.isFinite(v2) ? `<small class="sc-also"><b>${esc(formatCount(v2))}</b> ${esc(st.also.label || '')}</small>` : '';
+      const title = `${nfInt.format(live.value)} ${st.label || ''}${extra ? ` · ${nfInt.format(v2)} ${st.also.label || ''}` : ''} · cifras reales, actualizadas ${timeAgo(live.at)}`;
+      return `<span class="sc-stat live" title="${esc(title)}"><span class="sc-num">${statIcon(st.icon)}<b data-n="${live.value}">${esc(text)}</b></span>${st.label ? `<small>${esc(st.label)}</small>` : ''}${extra}</span>`;
     }
     // Solo símbolo (sin cifra): no se inventa ningún número. Si la cifra es "en vivo" y todavía
     // no llegó, tampoco se muestra su texto ("seguidores" sin número no dice nada).
     if (st.value == null || st.value === '') return st.icon ? `<span class="sc-stat sym-only" title="${esc(st.title || '')}"><span class="sc-num">${statIcon(st.icon)}</span>${st.label && !st.live ? `<small>${esc(st.label)}</small>` : ''}</span>` : '';
-    return `<span class="sc-stat" title="${esc(st.title || `${st.value} ${st.label || ''}`)}"><span class="sc-num">${statIcon(st.icon)}<b data-count="${esc(st.value)}">${esc(st.value)}</b></span>${st.label ? `<small>${esc(st.label)}</small>` : ''}</span>`;
+    // Cifra a mano como número (p. ej. 739100): mismo formato que las cifras en vivo ("739 mil").
+    // also.value: segunda cifra a mano debajo (TikTok: seguidores).
+    const alsoN = st.also && Number.isFinite(st.also.value) ? st.also.value : null;
+    const extraM = alsoN != null ? `<small class="sc-also"><b>${esc(formatCount(alsoN))}</b> ${esc(st.also.label || '')}</small>` : '';
+    if (Number.isFinite(st.value)) {
+      const t = `${nfInt.format(st.value)} ${st.label || ''}${alsoN != null ? ` · ${nfInt.format(alsoN)} ${st.also.label || ''}` : ''}`;
+      return `<span class="sc-stat" title="${esc(st.title || t)}"><span class="sc-num">${statIcon(st.icon)}<b data-n="${st.value}">${esc(formatCount(st.value))}</b></span>${st.label ? `<small>${esc(st.label)}</small>` : ''}${extraM}</span>`;
+    }
+    return `<span class="sc-stat" title="${esc(st.title || `${st.value} ${st.label || ''}`)}"><span class="sc-num">${statIcon(st.icon)}<b data-count="${esc(st.value)}">${esc(st.value)}</b></span>${st.label ? `<small>${esc(st.label)}</small>` : ''}${extraM}</span>`;
   }
 
   /* Conteo de las cifras: suben de 0 a su valor cuando la tarjeta entra en pantalla, una sola vez.
@@ -217,22 +229,25 @@
     return items.length ? `${items.join('')}<small><i aria-hidden="true"></i>Cifras reales · actualizadas ${esc(timeAgo(p.at))}</small>` : '';
   }
   function applyLiveStats(data) {
-    Object.values(socialCards).forEach(entry => {
+    // Cada tarjeta por separado: si una falla, las demás se actualizan igual.
+    Object.values(socialCards).forEach(entry => safe(`cifra ${entry.s.id}`, () => {
       const ref = livePlatform(entry.s);
       if (!ref) return;
       const p = data[ref[0]];
       const v = p && p.stats[ref[1]];
-      if (!Number.isFinite(v) || entry.shown === v) return;
-      entry.shown = v;
+      const k2 = entry.s.stat.also && typeof entry.s.stat.also.live === 'string' ? entry.s.stat.also.live.split('.')[1] : '';
+      const sig = `${v}|${k2 && p ? p.stats[k2] : ''}`;   // p no existe si esa red aún no trae cifras
+      if (!Number.isFinite(v) || entry.shown === sig) return;
+      entry.shown = sig;
       const tpl = document.createElement('template');
-      tpl.innerHTML = statMarkup(entry.s.stat, { value: v, at: p.at }).trim();
+      tpl.innerHTML = statMarkup(entry.s.stat, { value: v, at: p.at, stats: p.stats }).trim();
       const el = tpl.content.firstElementChild;
       const old = $('.sc-stat', entry.card);
       if (!el || !old) return;
       const oldNum = $('b', old); if (oldNum && countIO) countIO.unobserve(oldNum);
       old.replaceWith(el);
       prepareCount($('b[data-n]', el), entry.card);
-    });
+    }));
     $$('[data-live-row]').forEach(row => { row.innerHTML = liveRowInner(row.dataset.liveRow); row.hidden = !row.innerHTML; });
   }
 

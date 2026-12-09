@@ -56,15 +56,17 @@
              live: 'plataforma.dato' (p. ej. 'tiktok.likes') → si GitHub ya trajo esa cifra
              (ver liveStats más abajo), se muestra la real con un punto verde; si no, el texto a mano.
              Sin value ni cifra en vivo = solo el símbolo.
+             also: { live: 'plataforma.dato', label } → segunda cifra en vivo debajo (TikTok: seguidores).
              icon: símbolo junto a la cifra (like, award, star, person, medal, trophy, members, playlist).
        theme: colores de otra red (la tarjeta de Discord personal usa los de Discord).
        direct: true → toda la tarjeta es un enlace que abre el perfil (sin panel desplegable). */
     socials: [
       { id: 'tiktok', name: 'TikTok', user: '@eito_mvp', icon: 'tiktok.svg', app: true,
-        stat: { value: '600 mil', label: 'likes', icon: 'like', live: 'tiktok.likes' },
+        // Respaldo a mano (9-dic-2026): 739.1 mil likes y 5,912 seguidores. Con TikTok conectado se actualizan solos.
+        stat: { value: 739100, label: 'likes', icon: 'like', live: 'tiktok.likes', also: { value: 5912, live: 'tiktok.followers', label: 'seguidores' } },
         copy: [{ label: 'Copiar usuario', value: '@eito_mvp', msg: 'Usuario de TikTok copiado' }] },
       { id: 'instagram', name: 'Instagram', user: '@edwin_eito', icon: 'instagram.svg', app: true,
-        stat: { label: 'seguidores', icon: 'person', title: 'Mi Instagram', live: 'instagram.followers' },
+        stat: { value: 2370, label: 'seguidores', icon: 'person', live: 'instagram.followers' },   // a mano (9-dic-2026)
         copy: [{ label: 'Copiar usuario', value: '@edwin_eito', msg: 'Usuario de Instagram copiado' }] },
       { id: 'github', name: 'GitHub', user: 'eito-tv', icon: 'github.svg', urlKey: 'github',
         stat: { value: '9', label: 'estrellas', icon: 'star', live: 'github.stars' },
