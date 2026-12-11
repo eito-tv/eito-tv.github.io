@@ -1,8 +1,10 @@
-FUENTES (incrustadas en css/style.css; aquí están los archivos originales)
+FUENTES (css/style.css las carga desde esta carpeta, con font-display: swap)
 - grenze-gotisch-latin-600-normal.woff2 · Grenze Gotisch (Omnibus-Type) · SIL Open Font License 1.1.
   Se usa en la barra de navegación (Inicio, Recursos, Juegos, Comunidad).
 - rubik-black-eito.woff2 · Rubik Black 900 (Hubert y Fischer) · SIL Open Font License 1.1.
   Se usa SOLO en el nombre central "E I T O": ancha, gruesa y con relleno limpio.
   Está recortada a las letras E, I, T, O (1.4 KB). Si cambias el nombre por otras letras,
   hay que generar de nuevo el archivo con esas letras.
-Las fuentes van incrustadas en el CSS para que también se vean al abrir index.html con doble clic.
+index.html precarga las dos porque se ven arriba al abrir (barra y nombre).
+Al abrir index.html con doble clic (file://), Chrome no carga fuentes de archivo y se ve la letra
+de respaldo; en GitHub Pages o con un servidor local (python -m http.server) se ven bien.

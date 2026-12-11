@@ -1,0 +1,9 @@
+# Dependabot: revisa cada semana si hay versiones nuevas de las acciones de GitHub Actions
+# (checkout, upload-artifact, download-artifact) y abre un pull request que cambia el SHA fijado
+# y su comentario de versión. Nada se publica solo: tú revisas y apruebas el pull request.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"             # revisa .github/workflows/
+    schedule:
+      interval: "weekly"

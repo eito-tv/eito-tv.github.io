@@ -1,6 +1,6 @@
 MÚSICA (reproductor propio, en bucle)
 - call-me.mp3 .................. CALL ME · 90sFlav (44 s). Se repite sola hasta que la pauses.
-- portada-eito.jpg ............. portada actual (el logo de EITO).
+- portada-eito.jpg ............. portada actual (el logo de EITO). 288x288: en pantalla mide 72-92 px.
 - referencia-portada-call-me.jpg  imagen de referencia de la canción (no se usa por defecto).
 
 CAMBIAR LA CANCIÓN (js/config.js › music › tracks)

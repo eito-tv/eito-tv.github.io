@@ -45,6 +45,7 @@
       if (!Object.keys(data).length) return;
       E.liveData = data;
       if (E.applyLiveStats) E.applyLiveStats(data);
+      if (E.discordFromFile) E.discordFromFile(data);   // respaldo de Discord si su API no respondió
     } catch (_) {
       /* sin conexión o archivo dañado: no pasa nada, se quedan las cifras anteriores */
     } finally {
@@ -54,7 +55,7 @@
   }
 
   function startLiveStats() {
-    load();
+    E.liveStatsFirst = load();   // js/discord.js la espera si la API de Discord falla al cargar
     const every = Math.max(2, Number(LC.refreshMinutes) || 5) * 60e3;
     let last = Date.now();
     setInterval(() => { if (document.visibilityState === 'visible') { last = Date.now(); load(); } }, every);

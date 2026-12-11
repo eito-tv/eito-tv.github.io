@@ -11,7 +11,10 @@
      DISCORD EN VIVO
      Fuente: API pública de invitaciones de Discord (sin claves ni tokens).
      Se consulta al cargar y cada "discordSeconds" mientras la página está a la vista.
-     Nunca se muestran cifras inventadas: si falla, se avisa.
+     Nunca se muestran cifras inventadas. Si la API falla (CORS, límite 429, sin red), se usan
+     los miembros y en línea de stats.json (platforms.discord, que GitHub Actions guarda cada
+     pocas horas) si tienen menos de liveStats.maxAgeHours (72 h), con "Actualizado hace X min".
+     Sin API ni respaldo: se avisa.
      ========================================================= */
   const STATS_CFG = Object.assign({ discordLive: true, discordSeconds: 60 }, CFG.stats);
   const POLL_MS = Math.max(30, Number(STATS_CFG.discordSeconds) || 60) * 1000;
@@ -103,8 +106,9 @@
   }
 
   /* Estado del bloque de Discord.
-     loading → conectando · ok → cifras reales · error → aviso claro (el botón para unirse sigue). */
-  const hub = { state: 'loading', members: null, online: null, at: 0, tries: 0, failedRefresh: false };
+     loading → conectando · ok → cifras reales · error → aviso claro (el botón para unirse sigue).
+     source: 'api' (en tiempo real) o 'archivo' (respaldo de stats.json). */
+  const hub = { state: 'loading', members: null, online: null, at: 0, tries: 0, failedRefresh: false, source: 'api' };
   function renderHub() {
     const mEl = $('#hubMembers'), oEl = $('#hubOnline'), note = $('#hubNote'), box = $('#hubStats'), live = $('#hubLive');
     if (!box) return;
@@ -115,7 +119,8 @@
       if (validNumber(hub.online)) { onlineBox.hidden = false; countTo(oEl, hub.online); }
       else onlineBox.hidden = true;
       note.textContent = '';
-      if (hub.failedRefresh) { live.dataset.state = 'stale'; live.lastChild.textContent = `Sin conexión ahora · cifra de ${timeAgo(hub.at)}`; }
+      if (hub.source === 'archivo') { live.dataset.state = 'stale'; live.lastChild.textContent = `Actualizado ${timeAgo(hub.at)}`; }
+      else if (hub.failedRefresh) { live.dataset.state = 'stale'; live.lastChild.textContent = `Sin conexión ahora · cifra de ${timeAgo(hub.at)}`; }
       else { live.dataset.state = 'live'; live.lastChild.textContent = `Actualizado en tiempo real · ${hhmm(hub.at)}`; }
     } else if (hub.state === 'loading') {
       live.dataset.state = 'loading'; live.lastChild.textContent = 'Conectando con Discord…';
@@ -148,11 +153,31 @@
       if (!(validNumber(j.approximate_member_count) && j.approximate_member_count > 0)) throw new Error('sin cifras');
       hub.members = j.approximate_member_count;
       hub.online = validNumber(j.approximate_presence_count) ? j.approximate_presence_count : null;
-      hub.at = Date.now(); hub.state = 'ok'; hub.failedRefresh = false; hub.tries = 0;
+      hub.at = Date.now(); hub.state = 'ok'; hub.failedRefresh = false; hub.tries = 0; hub.source = 'api';
     } catch (_) {
-      if (hub.state === 'ok') hub.failedRefresh = true;            // se conservan las cifras reales ya mostradas
-      else hub.state = 'error';
+      if (hub.state === 'ok') { hub.failedRefresh = true; return; }   // se conservan las cifras reales ya mostradas
+      // Respaldo: espera la primera lectura de stats.json (si sigue en camino) y usa sus cifras.
+      if (E.liveStatsFirst) await E.liveStatsFirst;
+      if (!useFileBackup(E.liveData)) hub.state = 'error';
     }
+  }
+  /* Respaldo de stats.json (platforms.discord). js/cifras.js ya descarta las cifras con más de
+     72 h. Solo se usa si no hay cifras en tiempo real o si las del archivo son más nuevas
+     que el respaldo anterior. Devuelve true si hay cifras que mostrar. */
+  function useFileBackup(data) {
+    const d = data && data.discord;
+    if (!d || !validNumber(d.stats.members) || d.stats.members <= 0) return false;
+    if (hub.state === 'ok' && (hub.source === 'api' || d.at <= hub.at)) return true;
+    hub.members = d.stats.members;
+    hub.online = validNumber(d.stats.online) ? d.stats.online : null;
+    hub.at = d.at; hub.state = 'ok'; hub.source = 'archivo'; hub.failedRefresh = false;
+    return true;
+  }
+  /* cifras.js avisa cada vez que lee stats.json: si Discord no respondió, se muestran sus cifras. */
+  function discordFromFile(data) {
+    if (fetching || (hub.state === 'ok' && hub.source === 'api')) return;
+    const before = hub.at;
+    if (useFileBackup(data) && hub.at !== before) { clearTimeout(retryTimer); renderHub(); }
   }
   let fetching = false, lastFetch = 0, retryTimer = 0;
   async function refreshDiscord({ restart = false } = {}) {
@@ -204,5 +229,5 @@
   }
 
 
-  Object.assign(E, { startStats });
+  Object.assign(E, { startStats, discordFromFile });
 })();

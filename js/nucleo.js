@@ -98,12 +98,43 @@
 
   /* =========================================================
      QR (generado en el navegador desde la URL de cada tarjeta)
+     js/vendor/qrcode.js (31 KB) NO se carga con la página: se pide la primera vez que se
+     abre un panel con QR. Mientras llega, el panel muestra un recuadro blanco del mismo
+     tamaño (un <svg> vacío con los mismos estilos), así nada se mueve.
+     Es un archivo de esta misma página: la CSP (script-src 'self') lo permite.
      ========================================================= */
+  // Misma versión (?v=) con la que index.html cargó este archivo.
+  const QR_SRC = 'js/vendor/qrcode.js' + ((document.currentScript && document.currentScript.src.match(/\?v=[\w.-]+/)) || [''])[0];
+  let qrLoading = null;
+  function loadQR() {
+    if (window.EitoQR) return Promise.resolve(true);
+    if (!qrLoading) qrLoading = new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = QR_SRC;
+      s.onload = () => resolve(!!window.EitoQR);
+      s.onerror = () => { s.parentNode.removeChild(s); qrLoading = null; resolve(false); };   // se reintenta al abrir otro panel
+      document.head.appendChild(s);
+    });
+    return qrLoading;
+  }
+  const qrData = (url, label) => `data-qr="${esc(url)}" data-qr-label="${esc(label)}"`;
   function qrMarkup(url, label) {
-    try {
-      if (window.EitoQR && url) return window.EitoQR.svg(url, esc(label));
-    } catch (e) { console.warn('[EITO] QR:', e); }
-    return '<span class="qr-fail">QR no disponible</span>';
+    if (!url) return '<span class="qr-fail">QR no disponible</span>';
+    if (window.EitoQR) {
+      try { return window.EitoQR.svg(url, esc(label)); } catch (e) { console.warn('[EITO] QR:', e); return '<span class="qr-fail">QR no disponible</span>'; }
+    }
+    return `<svg viewBox="0 0 1 1" role="img" aria-label="${esc(label)}" ${qrData(url, label)}></svg>`;
+  }
+  /** Dibuja los QR pendientes de un panel (carga qrcode.js la primera vez).
+      Sin conexión: "QR no disponible", y se reintenta la próxima vez que se abra. */
+  function fillQR(root) {
+    if (!$('[data-qr]', root)) return;
+    loadQR().then(ok => $$('[data-qr]', root).forEach(el => {
+      const { qr, qrLabel } = el.dataset;
+      const html = ok ? qrMarkup(qr, qrLabel) : `<span class="qr-fail" ${qrData(qr, qrLabel)}>QR no disponible</span>`;
+      el.insertAdjacentHTML('beforebegin', html);
+      el.parentNode.removeChild(el);
+    }));
   }
 
   /* =========================================================
@@ -178,7 +209,7 @@
       isOpen: () => root.classList.contains('open'),
       prebuild() { if (!built) { inner.innerHTML = build(); built = true; } },
       set(open) {
-        if (open) api.prebuild();
+        if (open) { api.prebuild(); fillQR(panel); }
         root.classList.toggle('open', open);
         trigger.setAttribute('aria-expanded', String(open));
         panel.inert = !open;
@@ -198,8 +229,8 @@
     expanders.push(api);
     return api;
   }
-  /* Rendimiento: los paneles (QR incluido) se preparan de uno en uno cuando el
-     navegador está libre, así abrirlos después no provoca tirones. */
+  /* Rendimiento: los paneles se preparan de uno en uno cuando el navegador está libre,
+     así abrirlos después no provoca tirones (el QR se dibuja al abrir: ver fillQR). */
   const idle = window.requestIdleCallback ? (fn => requestIdleCallback(fn, { timeout: 2000 })) : (fn => setTimeout(() => fn(null), 120));
   function prebuildPanels() {
     const queue = expanders.slice();
@@ -265,5 +296,5 @@
   }
   const navOffset = () => { const nav = $('.topnav'); return (nav ? nav.getBoundingClientRect().bottom : 0) + 14; };
 
-  Object.assign(E, { CFG, LINKS, $, $$, esc, IS_ANDROID, IS_IOS, IS_MOBILE, IN_APP_BROWSER, mq, REDUCED, SMALL, safe, ICON, toast, copyText, showManualCopy, openInApp, qrMarkup, actionsMarkup, bindActions, expanders, makeExpander, idle, prebuildPanels, pulseBlock, flash, glideTo, navOffset });
+  Object.assign(E, { CFG, LINKS, $, $$, esc, IS_ANDROID, IS_IOS, IS_MOBILE, IN_APP_BROWSER, mq, REDUCED, SMALL, safe, ICON, toast, copyText, showManualCopy, openInApp, qrMarkup, loadQR, actionsMarkup, bindActions, expanders, makeExpander, idle, prebuildPanels, pulseBlock, flash, glideTo, navOffset });
 })();

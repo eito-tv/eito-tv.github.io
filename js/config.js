@@ -69,7 +69,7 @@
         stat: { value: 2370, label: 'seguidores', icon: 'person', live: 'instagram.followers' },   // a mano (9-dic-2026)
         copy: [{ label: 'Copiar usuario', value: '@edwin_eito', msg: 'Usuario de Instagram copiado' }] },
       { id: 'github', name: 'GitHub', user: 'eito-tv', icon: 'github.svg', urlKey: 'github',
-        stat: { value: '9', label: 'estrellas', icon: 'star', live: 'github.stars' },
+        stat: { value: '12', label: 'estrellas', icon: 'star', live: 'github.stars' },   // a mano = stats.json del 11-dic-2026
         copy: [{ label: 'Copiar usuario', value: 'eito-tv', msg: 'Usuario de GitHub copiado' }] },
       { id: 'steam', name: 'Steam', user: 'E I T O TT', icon: 'steam.svg', steamClient: true,
         stat: { value: '8', label: 'premios de la comunidad', icon: 'award' },
@@ -79,7 +79,7 @@
         stat: { value: '50', label: 'seguidores', icon: 'person', live: 'twitch.followers' },
         copy: [{ label: 'Copiar canal', value: 'eito_ttv', msg: 'Canal de Twitch copiado' }] },
       { id: 'youtube', name: 'YouTube', user: '@eito_ttv', icon: 'youtube.svg', app: true,
-        stat: { value: '200', label: 'suscriptores', icon: 'person', live: 'youtube.subscribers' },
+        stat: { value: '367', label: 'suscriptores', icon: 'person', live: 'youtube.subscribers' },   // a mano = stats.json del 11-dic-2026
         copy: [{ label: 'Copiar identificador', value: '@eito_ttv', msg: 'Identificador de YouTube copiado' }] },
       { id: 'xbox', name: 'Xbox', user: 'Eito TTV', icon: 'xbox.svg',
         stat: { value: '1,200', label: 'seguidores', icon: 'medal' },

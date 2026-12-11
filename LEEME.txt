@@ -1,4 +1,4 @@
-E I T O · PÁGINA PERSONAL (versión 15)
+E I T O · PÁGINA PERSONAL (versión 17)
 ======================================
 
 ARCHIVOS
@@ -6,10 +6,13 @@ ARCHIVOS
 - css/ .................. style.css (diseño), animaciones.css y responsive.css (celular).
 - js/config.js .......... ⭐ AQUÍ CAMBIAS TODO: logo, enlaces, redes, fondos, música, recursos, perfiles.
 - js/*.js ............... funcionamiento (no hace falta tocarlo). js/cifras.js lee las cifras en vivo.
-- js/vendor/qrcode.js ... genera los QR en el navegador (sin servicios externos).
+- js/vendor/qrcode.js ... genera los QR en el navegador (sin servicios externos). Se carga solo
+                          la primera vez que alguien abre un panel con QR (la página abre más rápido).
 - assets/ ............... imágenes, logo, audio, fuente e iconos (cada carpeta tiene su LEEME).
   assets/compartir/ ..... eito-portada.jpg: la imagen que sale al compartir el enlace (1200x630).
-- scripts/ y .github/ ... actualizador automático de cifras (GitHub Actions, cada 15 minutos).
+- scripts/ y .github/ ... actualizador automático de cifras (GitHub Actions) y scripts/version.py
+                          (sube el número ?v= de index.html). .github/dependabot.yml avisa cada
+                          semana si hay versiones nuevas de las acciones del workflow.
 - 404.html, robots.txt y sitemap.xml ... página de error y archivos para buscadores.
 
 
@@ -50,13 +53,22 @@ CAMBIOS FRECUENTES (todo en js/config.js)
 
 PUBLICAR (GitHub Pages)
 Es una página estática: no necesita compilar nada. GitHub Pages publica la rama main tal cual.
-Al cambiar CSS o JS, sube el número ?v=15 de index.html para que los navegadores no usen
-la versión vieja guardada.
+Al cambiar CSS o JS, sube el número de versión para que los navegadores no usen la versión
+vieja guardada. Un solo comando cambia todas las líneas ?v= de index.html y el título de este
+LEEME (desde la carpeta de la página):
+    python scripts/version.py         sube 1 (17 → 18)
+    python scripts/version.py 20      pone la versión 20
+    python scripts/version.py --ver   solo muestra la versión actual
+qrcode.js toma solo el mismo número (no hay que tocarlo).
 
 
 CIFRAS EN VIVO (TikTok, YouTube, Instagram, Twitch, GitHub)
 Discord funciona solo (en vivo, sin claves). GitHub también (no necesita nada).
-El resto lo consulta GitHub Actions cada 15 minutos con TUS claves y lo publica en la rama
+Si la API de Discord falla (bloqueo, límite de consultas o sin red), la página usa los miembros
+y en línea que guardó el workflow en stats.json (si tienen menos de 72 h) y dice
+"Actualizado hace X min" en lugar de "Actualizado en tiempo real".
+El resto lo consulta GitHub Actions con TUS claves (programado cada 15 minutos; en la práctica
+GitHub lo corre cada pocas horas) y lo publica en la rama
 "estadisticas" (stats.json). La página lee ese archivo. Nunca se inventan cifras: si una red
 no responde se conserva su último dato real, y si no hay dato (o tiene más de 72 h) se usa
 la cifra escrita a mano en config.js.
@@ -82,6 +94,8 @@ Paso 2 · Settings › Secrets and variables › Actions › New repository secr
                            Token: python scripts/obtener_tokens.py instagram
   Opcionales: STEAM_API_KEY, OPENXBL_API_KEY (la página aún no muestra esas cifras).
 
+El workflow tiene dos partes: "consultar" (usa las claves, solo puede leer el repo) y
+"publicar" (solo sube stats.json a la rama "estadisticas", no ve ninguna clave).
 GitHub pausa los workflows programados de un repo público si pasan 60 días sin actividad:
 si las cifras dejan de cambiar, entra a Actions y pulsa "Enable workflow".
 Sin fuente gratuita y fiable: seguidores de PlayStation y de Xbox, premios de Steam (a mano).
