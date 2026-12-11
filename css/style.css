@@ -80,6 +80,18 @@ a{color:inherit}
   color:rgba(255,255,255,.55);text-shadow:0 1px 6px #000;opacity:0;transition:opacity .8s var(--ease);pointer-events:none}
 .bg-caption.show{opacity:1}
 .gold-stars{position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}
+/* Rangos competitivos flotando alrededor del perfil, junto a las estrellas (decorativos: no se pulsan).
+   Están en index.html (no en JS) para verse desde el primer segundo. Imágenes: assets/rangos/.
+   Cada uno: --x = distancia desde el centro (negativo = izquierda), --y = altura desde arriba,
+   --s = tamaño. Se mueven solo con transform/translate/scale (lo hace la tarjeta gráfica). */
+.rank-float{position:absolute;left:0;right:0;top:0;height:620px;z-index:2;pointer-events:none;overflow:hidden}
+.rank{position:absolute;left:calc(50% + var(--x));top:var(--y);width:var(--s);height:auto;margin-left:calc(var(--s) / -2);
+  translate:var(--px,0px) var(--py,0px);transition:translate .9s var(--ease-out);will-change:transform;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.6)) drop-shadow(0 0 14px var(--glow,rgba(255,200,80,.3)))}
+.rank.r1{--x:calc(-1 * min(400px, 27vw));--y:200px;--s:clamp(66px,5.4vw,96px);--glow:rgba(255,190,60,.38)}
+.rank.r2{--x:min(330px, 23vw);--y:150px;--s:clamp(66px,5vw,92px);--glow:rgba(60,220,210,.32)}
+.rank.r3{--x:calc(-1 * min(760px, 44vw));--y:390px;--s:clamp(62px,5vw,88px);--glow:rgba(255,170,40,.36)}
+.rank.r4{--x:min(500px, 37vw);--y:350px;--s:clamp(66px,5.4vw,96px);--glow:rgba(150,170,255,.4)}
 
 /* ---------- 4. Barra de navegación ---------- */
 .topnav{position:fixed;top:10px;left:50%;z-index:50;width:min(1180px,calc(100% - 24px));height:var(--nav-h);transform:translateX(-50%);
@@ -184,7 +196,7 @@ h1{margin:0;font-family:"EITO Rubik","Arial Black",Impact,sans-serif;font-size:7
    oscuro separado 1 px del borde. Más visible mientras suena. */
 .player::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:150%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;
   background:conic-gradient(#ff1744,#ffe600,#00f5ff,#8a2bff,#ff00b8,#ff1744);opacity:.5;animation:spin 8s linear infinite;transition:opacity .8s var(--ease);will-change:transform}
-.player::after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:calc(var(--radius) - 1px);pointer-events:none;background:linear-gradient(115deg,#170a26 0%,#0a0e1a 48%)}
+.player::after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:calc(var(--radius) - 1px);pointer-events:none;background:linear-gradient(115deg,#0b1d42 0%,#0a0e1a 52%)}
 .music-on .player::before{opacity:1}
 .cover{grid-area:cover;position:relative;width:92px;height:92px;border-radius:12px;align-self:start}
 .cover-art{position:relative;z-index:1;display:block;width:100%;height:100%;border-radius:12px;background:#07080d center/cover no-repeat;
@@ -201,11 +213,11 @@ h1{margin:0;font-family:"EITO Rubik","Arial Black",Impact,sans-serif;font-size:7
 .track-sub{display:block;min-width:0;font-size:13px;color:#c9d4e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Indicador de reproducción: con análisis real lo mueven las bandas del audio (JS). */
 .eq{display:flex;align-items:flex-end;gap:3px;height:18px;opacity:.35;transition:opacity .5s}
-.eq i{width:3px;height:100%;border-radius:2px;background:linear-gradient(180deg,#ff5ad1,#7b5cff 60%,#22e6ff);transform:scaleY(.18);transform-origin:bottom;transition:transform .08s linear}
+.eq i{width:3px;height:100%;border-radius:2px;background:linear-gradient(180deg,#9fdcff,#3b82ff 60%,#22e6ff);transform:scaleY(.18);transform-origin:bottom;transition:transform .08s linear}
 .music-on .eq{opacity:1;animation:eq-rgb 4s linear infinite}
 /* Barras del mini-espectro en RGB: el tono gira mientras suena (la altura sigue saliendo del audio real). */
-@keyframes eq-rgb{to{filter:hue-rotate(360deg)}}
-.eq i{box-shadow:0 0 6px rgba(160,110,255,.55)}
+@keyframes eq-rgb{50%{filter:brightness(1.35) saturate(1.15)}}
+.eq i{box-shadow:0 0 6px rgba(59,130,255,.55)}
 .progress-row{display:flex;align-items:center;gap:9px;margin-top:10px}
 .time{font-size:11px;color:#b9c6d6;font-variant-numeric:tabular-nums;min-width:32px}
 .time:last-child{text-align:right}
@@ -221,8 +233,8 @@ h1{margin:0;font-family:"EITO Rubik","Arial Black",Impact,sans-serif;font-size:7
 #seek{position:relative;z-index:1;width:100%;height:22px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none}
 #seek::-webkit-slider-runnable-track{height:22px;background:transparent}
 #seek::-moz-range-track{height:22px;background:transparent}
-#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(176,77,255,.4),0 2px 6px rgba(0,0,0,.5)}
-#seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(176,77,255,.4)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(59,130,255,.45),0 2px 6px rgba(0,0,0,.5)}
+#seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(59,130,255,.45)}
 #seek:disabled{cursor:default}
 #seek:disabled::-webkit-slider-thumb{opacity:.4}
 /* Colores RGB compartidos por el botón de reproducir y el volumen (mismo lenguaje visual). */
@@ -230,7 +242,7 @@ h1{margin:0;font-family:"EITO Rubik","Arial Black",Impact,sans-serif;font-size:7
 /* Volumen: píldora con borde RGB que gira (transform, sin repintar) y barra de nivel RGB
    que se mueve sola, igual que la de progreso. El control nativo va encima, transparente. */
 .vol-row{--v:.5;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px 6px 10px;border-radius:30px;color:#eef2f8;
-  box-shadow:0 0 14px rgba(150,90,255,.28)}
+  box-shadow:0 0 14px rgba(40,120,255,.28)}
 .vol-row::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:150%;aspect-ratio:1;translate:-50% -50%;background:var(--btn-rgb);animation:spin var(--btn-rgb-time) linear infinite;will-change:transform;pointer-events:none}
 .vol-row::after{content:"";position:absolute;z-index:-1;inset:1.5px;border-radius:30px;background:linear-gradient(180deg,#151827,#0b0d18);pointer-events:none}
 .vol-row svg{width:19px;height:19px;fill:currentColor;flex:0 0 auto}
@@ -245,16 +257,16 @@ h1{margin:0;font-family:"EITO Rubik","Arial Black",Impact,sans-serif;font-size:7
 #vol{position:relative;z-index:1;width:100%;height:24px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none}
 #vol::-webkit-slider-runnable-track{height:24px;background:transparent}
 #vol::-moz-range-track{height:24px;background:transparent}
-#vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(176,77,255,.45),0 2px 6px rgba(0,0,0,.5)}
-#vol::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(176,77,255,.45)}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(59,130,255,.5),0 2px 6px rgba(0,0,0,.5)}
+#vol::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(59,130,255,.5)}
 #vol:focus-visible{outline:none}
-.vol-row:focus-within{box-shadow:0 0 0 2px rgba(255,107,120,.8),0 0 14px rgba(150,90,255,.28)}
+.vol-row:focus-within{box-shadow:0 0 0 2px rgba(255,107,120,.8),0 0 14px rgba(40,120,255,.28)}
 /* Indicador del espectro: mismo aspecto que en la versión anterior (píldora pequeña bajo la barra,
    a la derecha). El color cambia según lo que pasa de verdad. */
 .player-foot{display:flex;align-items:center;justify-content:flex-end;min-height:20px;margin-top:6px}
 .viz-mode{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.4px;padding:3px 8px;border-radius:20px;white-space:nowrap;
   color:#9fb0c3;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);transition:color .4s,background .4s,border-color .4s}
-.viz-mode[data-state="on"]{color:#cdb6ff;background:rgba(150,90,255,.12);border-color:rgba(160,110,255,.35)}
+.viz-mode[data-state="on"]{color:#9fe3ff;background:rgba(34,170,255,.12);border-color:rgba(60,180,255,.4)}
 .viz-mode[data-state="wait"]{color:#bcd6ff;background:rgba(80,140,255,.1);border-color:rgba(110,160,255,.35)}
 .viz-mode[data-state="nosignal"]{color:#ffd28a;background:rgba(255,180,60,.08);border-color:rgba(255,190,80,.35)}
 .viz-mode[data-state="error"]{color:#ffb4bd;background:rgba(255,80,100,.08);border-color:rgba(255,110,130,.38)}
@@ -283,8 +295,8 @@ h1{margin:0;font-family:"EITO Rubik","Arial Black",Impact,sans-serif;font-size:7
 .play-ring{position:absolute;inset:0;z-index:-1;border-radius:50%}
 .play-ring::before{content:"";position:absolute;inset:-20%;background:var(--btn-rgb);animation:spin var(--btn-rgb-time) linear infinite;will-change:transform}
 .play-ring::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#e4e8f1)}
-.play-btn.is-playing{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(150,90,255,.4)}
-.play-btn.is-playing .play-ring::after{inset:3.5px;background:radial-gradient(circle at 35% 30%,#2a1846,#0b0d18)}
+.play-btn.is-playing{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(40,120,255,.45)}
+.play-btn.is-playing .play-ring::after{inset:3.5px;background:radial-gradient(circle at 35% 30%,#12295c,#0b0d18)}
 .play-btn.is-playing svg{fill:#fff}
 .play-btn:disabled{filter:grayscale(1);opacity:.5;cursor:default}
 .spinner{position:absolute;z-index:2;inset:4px;border-radius:50%;border:2px solid transparent;border-top-color:#8a5cff;opacity:0;transition:opacity .3s}

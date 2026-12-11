@@ -1,4 +1,4 @@
-E I T O · PÁGINA PERSONAL (versión 17)
+E I T O · PÁGINA PERSONAL (versión 18)
 ======================================
 
 ARCHIVOS
@@ -6,6 +6,8 @@ ARCHIVOS
 - css/ .................. style.css (diseño), animaciones.css y responsive.css (celular).
 - js/config.js .......... ⭐ AQUÍ CAMBIAS TODO: logo, enlaces, redes, fondos, música, recursos, perfiles.
 - js/*.js ............... funcionamiento (no hace falta tocarlo). js/cifras.js lee las cifras en vivo.
+- js/animaciones.js ..... micro-animaciones: onda al pulsar, rebote del botón de música, rangos
+                          que siguen al ratón y tarjetas que aparecen al desplazarse.
 - js/vendor/qrcode.js ... genera los QR en el navegador (sin servicios externos). Se carga solo
                           la primera vez que alguien abre un panel con QR (la página abre más rápido).
 - assets/ ............... imágenes, logo, audio, fuente e iconos (cada carpeta tiene su LEEME).
@@ -30,6 +32,9 @@ CAMBIOS FRECUENTES (todo en js/config.js)
                          Warzone). Cambian cada backgroundSeconds (8 s) con un fundido de
                          backgroundFade (1.6 s). Para añadir uno: copia nombre-pc.webp y
                          nombre-movil.webp a assets/fondos/ y agrega una línea.
+- Rangos flotantes ..... los 4 emblemas alrededor del logo están en index.html (bloque
+                         "rank-float") y en assets/rangos/ (ver su LEEME). Se ven desde que abre
+                         la página; con "reducir animaciones" flotan muy despacio.
 - Botones de juegos .... sección games. Los botones bajo tu nombre (solo logotipo) y la
                          galería usan la MISMA acción: bajan despacio a la tarjeta del juego
                          y abren su ficha. Logotipos oficiales en assets/logos-juegos/.

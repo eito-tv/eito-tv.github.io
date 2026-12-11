@@ -89,6 +89,15 @@
   .social-card.open::before,.social-card:active::before{opacity:1;animation-play-state:running}
 }
 
+/* Rangos en celular: dos a cada lado del logo, más pequeños y sin tapar el nombre. */
+@media (max-width:700px){
+  .rank-float{height:440px}
+  .rank.r1{--x:calc(-1 * min(132px, 33vw));--y:96px;--s:50px}
+  .rank.r2{--x:min(128px, 32vw);--y:78px;--s:52px}
+  .rank.r3{--x:calc(-1 * min(158px, 40vw));--y:182px;--s:46px}
+  .rank.r4{--x:min(156px, 40vw);--y:172px;--s:50px}
+}
+
 /* ---------- Movimiento reducido ---------- */
 @media (prefers-reduced-motion:reduce){
   /* El aro sigue girando (más calmado): su velocidad la pone config.js › ringSecondsReduced. */
@@ -119,6 +128,10 @@
   #comunidad .hub-stats,html:not(.entered) #comunidad .join-btn{animation-duration:.25s;animation-delay:0ms}
   @keyframes xmas{0%,100%{opacity:0}30%{opacity:1}}
   .expand,.open > .expand{transition-duration:.15s}
+  /* Rangos: aparecen con fundido y flotan muy despacio (sin rebote ni seguir al ratón). */
+  .rank{animation:fade-in .3s ease-out backwards,rank-float 16s ease-in-out var(--rfd,0s) infinite;--amp:-6px}
+  .ripple,.hop .chip-logo img,.hop.game-tile img,.play-btn.boing,.play-wrap.pulse::after,.ctl-btn.spin-once svg,.vol-row.bump svg{animation:none}
+  .rv{opacity:1;transform:none}
 }
 
 /* ---------- Modo ligero ----------
@@ -131,3 +144,4 @@
 .lite .cover-glow{filter:none;opacity:.25}
 .lite .music-on .eq,.lite .emerald,.lite .emerald::after{animation:none}
 .lite h1#profileName{filter:drop-shadow(0 3px 0 #000)}
+.lite .rank{filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}   /* una sola sombra: menos trabajo */

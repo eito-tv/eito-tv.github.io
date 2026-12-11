@@ -1,0 +1,15 @@
+RANGOS COMPETITIVOS (flotan alrededor del perfil, junto a las estrellas)
+- warzone-250.webp ....... emblema de nivel 250 de Call of Duty · © Activision.
+- rango-dorado.webp ...... emblema dorado de rango competitivo (juego sin confirmar).
+- brawl-pro.webp ......... rango Pro de Brawl Stars · © Supercell.
+- fortnite-unreal.webp ... rango Unreal de Fortnite · © Epic Games.
+
+Origen: imágenes que dio Eito (carpeta "Imagenes de los rangos"), recortadas y reducidas
+a 220 px por el lado mayor (en pantalla miden 46-96 px: se ven nítidas en celulares x3).
+Licencia: NO son Creative Commons. Son marcas e imágenes de sus dueños, usadas igual que los
+logotipos de juegos (assets/logos-juegos/) para mostrar los rangos de Eito; el pie de la
+página aclara que pertenecen a sus dueños.
+
+Para cambiar uno: reemplaza el archivo con el mismo nombre, o cambia su ruta en index.html
+(bloque "rank-float"). Posición y tamaño: css/style.css (.r1 a .r4) y, para celular,
+css/responsive.css. La forma de flotar: css/animaciones.css (sección 7).

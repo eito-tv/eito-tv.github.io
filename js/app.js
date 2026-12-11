@@ -3,14 +3,14 @@
    Los datos se cambian en js/config.js. Cada bloque está aislado:
    si uno falla (estadísticas, música, fondos), el resto sigue funcionando.
    Orden de los archivos (index.html): nucleo → contenido → navegacion → discord →
-   cifras → estrellas → espectro → reproductor → app.
+   cifras → estrellas → espectro → reproductor → animaciones → app.
    ========================================================= */
 (() => {
   'use strict';
   const E = window.EITO;
   if (!E || !E.safe) { document.documentElement.classList.add('js-ready'); return; }
   const { CFG, REDUCED, safe, prebuildPanels, renderProfile, bindActions, setupTapGuard, renderDiscordHub, renderSocials,
-    renderResources, renderGames, renderClips, setupNav, setupPlayer, startBackgrounds, startStats, startLiveStats } = E;
+    renderResources, renderGames, renderClips, setupNav, setupPlayer, startBackgrounds, startStats, startLiveStats, startMicroAnimations } = E;
 
   /* =========================================================
      INICIO
@@ -28,7 +28,7 @@
      Un solo IntersectionObserver; empieza cuando ya terminó la entrada de la página. */
   function pauseOffscreen() {
     if (!('IntersectionObserver' in window)) return;
-    const blocks = ['#inicio', '#player', '#comunidad'].map(s => document.querySelector(s)).filter(Boolean);
+    const blocks = ['#inicio', '#player', '#comunidad', '#rankFloat'].map(s => document.querySelector(s)).filter(Boolean);
     const io = new IntersectionObserver(entries => entries.forEach(en => en.target.classList.toggle('is-off', !en.isIntersecting)));
     blocks.forEach(b => io.observe(b));
   }
@@ -49,6 +49,7 @@
   safe('fondos', startBackgrounds);
   safe('estadísticas', startStats);   // la consulta a Discord sale en cuanto carga la página
   if (startLiveStats) safe('cifras en vivo', startLiveStats);   // TikTok, YouTube, etc. (stats.json)
+  if (startMicroAnimations) safe('micro-animaciones', startMicroAnimations);   // js/animaciones.js
   setTimeout(() => safe('paneles', prebuildPanels), 1500);   // después de la animación de entrada
   setTimeout(() => safe('pausa fuera de pantalla', pauseOffscreen), 1900);
   // La entrada terminó: desde aquí las animaciones de entrada ya no se aplican, así los brillos

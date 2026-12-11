@@ -58,19 +58,20 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fuentes/rubik-black-eito.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fuentes/grenze-gotisch-latin-600-normal.woff2" crossorigin>
   <link rel="preconnect" href="https://discord.com" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=17">
-  <link rel="stylesheet" href="css/animaciones.css?v=17">
-  <link rel="stylesheet" href="css/responsive.css?v=17">
-  <script src="js/config.js?v=17" defer></script>
-  <script src="js/nucleo.js?v=17" defer></script>
-  <script src="js/contenido.js?v=17" defer></script>
-  <script src="js/navegacion.js?v=17" defer></script>
-  <script src="js/discord.js?v=17" defer></script>
-  <script src="js/cifras.js?v=17" defer></script>
-  <script src="js/estrellas.js?v=17" defer></script>
-  <script src="js/espectro.js?v=17" defer></script>
-  <script src="js/reproductor.js?v=17" defer></script>
-  <script src="js/app.js?v=17" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/animaciones.css?v=18">
+  <link rel="stylesheet" href="css/responsive.css?v=18">
+  <script src="js/config.js?v=18" defer></script>
+  <script src="js/nucleo.js?v=18" defer></script>
+  <script src="js/contenido.js?v=18" defer></script>
+  <script src="js/navegacion.js?v=18" defer></script>
+  <script src="js/discord.js?v=18" defer></script>
+  <script src="js/cifras.js?v=18" defer></script>
+  <script src="js/estrellas.js?v=18" defer></script>
+  <script src="js/espectro.js?v=18" defer></script>
+  <script src="js/reproductor.js?v=18" defer></script>
+  <script src="js/animaciones.js?v=18" defer></script>
+  <script src="js/app.js?v=18" defer></script>
 </head>
 <body>
   <!-- Fondos (carrusel), estrellas y partículas de música -->
@@ -81,6 +82,14 @@
   </div>
   <!-- Estrellas doradas: entre el fondo y el contenido -->
   <canvas class="gold-stars" id="goldStars" aria-hidden="true"></canvas>
+  <!-- Rangos competitivos flotando alrededor del perfil (decorativos). Van aquí y no en JS para
+       verse desde el primer segundo. Imágenes en assets/rangos/; posición y tamaño en css/style.css (.r1 a .r4). -->
+  <div class="rank-float" id="rankFloat" aria-hidden="true">
+    <img class="rank r1" src="assets/rangos/warzone-250.webp" alt="" width="185" height="220" decoding="async">
+    <img class="rank r2" src="assets/rangos/rango-dorado.webp" alt="" width="220" height="156" decoding="async">
+    <img class="rank r3" src="assets/rangos/brawl-pro.webp" alt="" width="220" height="194" decoding="async">
+    <img class="rank r4" src="assets/rangos/fortnite-unreal.webp" alt="" width="220" height="190" decoding="async">
+  </div>
 
   <!-- Barra de navegación -->
   <nav class="topnav enter" style="--d:80ms" aria-label="Secciones">

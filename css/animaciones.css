@@ -101,5 +101,60 @@ html #comunidad .join-btn.join-glow{animation:join-glow 2s var(--ease) .1s 1}   
 .reveal.seen{opacity:1;transform:none;transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
 @keyframes hint-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 
+/* ---------- 7. Rangos flotando ----------
+   Aparecen enseguida con un rebote corto y después flotan sin parar, cada uno a su ritmo
+   (los retrasos negativos hacen que ya estén a medio movimiento: no suben todos a la vez).
+   "scale" (entrada), "transform" (flotar) y "translate" (sigue al ratón) son propiedades
+   distintas: no se pisan entre sí. */
+.rank{animation:rank-in .75s cubic-bezier(.34,1.56,.64,1) var(--rd,.1s) backwards,rank-float var(--rf,6s) ease-in-out var(--rfd,0s) infinite}
+.rank.r1{--rd:.10s;--rf:6.2s;--rfd:-1.2s;--r0:-6deg;--r1:3deg;--amp:-16px}
+.rank.r2{--rd:.22s;--rf:5.4s;--rfd:-3.1s;--r0:5deg;--r1:-3deg;--amp:-13px}
+.rank.r3{--rd:.34s;--rf:7s;--rfd:-.4s;--r0:4deg;--r1:-5deg;--amp:-18px}
+.rank.r4{--rd:.46s;--rf:6.6s;--rfd:-2.4s;--r0:-4deg;--r1:5deg;--amp:-15px}
+@keyframes rank-in{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+@keyframes rank-float{0%,100%{transform:translateY(0) rotate(var(--r0,-4deg))}50%{transform:translateY(var(--amp,-14px)) rotate(var(--r1,4deg))}}
+
+/* ---------- 8. Micro-animaciones al tocar y al pasar el cursor ----------
+   Onda al pulsar (js/animaciones.js crea un <span class="ripple"> donde tocaste). */
+.ctl-btn,.sc-head{position:relative;overflow:hidden}
+.ripple{position:absolute;z-index:3;left:var(--rx);top:var(--ry);width:var(--rs);height:var(--rs);margin:calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
+  border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--c,#9cc8ff) 45%,#fff) 0%,transparent 68%);
+  animation:ripple .65s var(--ease-out) forwards}
+@keyframes ripple{from{transform:scale(.08);opacity:.5}to{transform:scale(1);opacity:0}}
+/* Rebote elástico (resorte) al pasar el cursor: botones de juegos, redes y galería. */
+.game-chip,.game-tile,.social-card{transition:transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .35s var(--ease),border-color .35s,filter .3s var(--ease),background .35s}
+.chip-logo img,.game-tile img,.sc-icon{transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+@media (hover:hover){
+  .game-chip:hover{transform:translateY(-4px) scale(1.045)}
+  .game-chip:hover .chip-logo img{transform:scale(1.12) rotate(-3deg)}
+  .game-tile:hover{transform:translateY(-5px) scale(1.02)}
+  .social-card:hover{transform:translateY(-3px) scale(1.01)}
+  .social-card:hover .sc-icon{transform:scale(1.14) rotate(-6deg)}
+}
+.game-chip:active,.game-tile:active{transform:scale(.95);transition-duration:.12s}
+/* Al elegir un juego, su logotipo da un salto. */
+.hop .chip-logo img,.hop.game-tile img{animation:hop .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hop{0%{transform:scale(1)}35%{transform:scale(.86) translateY(3px)}70%{transform:scale(1.16) translateY(-4px)}100%{transform:scale(1)}}
+/* Reproductor: el botón se hunde y rebota; al pulsar sale un anillo azul; ↺ da una vuelta. */
+.play-btn.boing{animation:boing .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes boing{0%{transform:scale(1)}30%{transform:scale(.86)}65%{transform:scale(1.08)}100%{transform:scale(1)}}
+.play-wrap::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(80,160,255,.85);opacity:0;pointer-events:none}
+.play-wrap.pulse::after{animation:ring-out .75s var(--ease-out)}
+@keyframes ring-out{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.7)}}
+.ctl-btn.spin-once svg{animation:spin-back .6s cubic-bezier(.34,1.3,.64,1)}
+@keyframes spin-back{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+.vol-row.bump svg{animation:vol-bump .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes vol-bump{50%{transform:scale(1.22)}}
+.cover-art{transition:opacity .8s var(--ease),transform .55s cubic-bezier(.34,1.56,.64,1)}
+@media (hover:hover){.cover:hover .cover-art.loaded,.cover:hover .cover-art.generic{transform:scale(1.06) rotate(-2deg)}}
+/* Círculos de la canción y del volumen: crecen al pasar el cursor y al arrastrarlos. */
+#seek::-webkit-slider-thumb,#vol::-webkit-slider-thumb{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#seek:not(:disabled):hover::-webkit-slider-thumb,#vol:hover::-webkit-slider-thumb{transform:scale(1.25)}
+#seek:not(:disabled):active::-webkit-slider-thumb,#vol:active::-webkit-slider-thumb{transform:scale(1.4)}
+/* Aparición al desplazarse: tarjetas que estaban fuera de pantalla al cargar suben y aparecen
+   en cascada (js/animaciones.js). Al terminar se quitan las clases y vuelven sus efectos normales. */
+.rv{opacity:0;transform:translateY(22px) scale(.97)}
+.rv.rv-in{opacity:1;transform:none;transition:opacity .7s var(--ease-out) var(--rvd,0ms),transform .8s cubic-bezier(.34,1.4,.64,1) var(--rvd,0ms)}
+
 /* Pausa de animaciones fuera de pantalla (js/app.js marca .is-off): no gastan batería. */
 .is-off,.is-off *,.is-off ::before,.is-off ::after{animation-play-state:paused!important}
