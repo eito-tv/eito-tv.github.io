@@ -108,14 +108,14 @@ a{color:inherit}
 .nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
 /* Sección activa: letras con degradado RGB que fluye despacio (sin parpadeos). */
 .nav-links a.active{color:transparent;background-image:var(--rgb-text);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  text-shadow:none;filter:drop-shadow(0 1px 1px #000);animation:rgb-flow 6s linear infinite}   /* 1 sombra en vez de 3: se repinta en cada cuadro */
+  text-shadow:none;filter:drop-shadow(0 1px 1px #000);animation:rgb-flow 6s steps(90) infinite}   /* 1 sombra en vez de 3. steps(90): 15 repintados por segundo en vez de 60 (a esta lentitud no se nota) */
 .nav-links a.active:hover{background-color:transparent}
 @keyframes rgb-flow{from{background-position:0% 50%}to{background-position:300% 50%}}
 .nav-links a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;border-radius:2px;background:var(--rgb-text);background-size:300% 100%;box-shadow:0 0 8px rgba(160,120,255,.6);
   transform:scaleX(0);transition:transform .6s var(--ease-out)}
-.nav-links a.active::after{transform:scaleX(1);animation:rgb-flow 6s linear infinite}   /* solo la activa se anima */
+.nav-links a.active::after{transform:scaleX(1);animation:rgb-flow 6s steps(90) infinite}   /* solo la activa se anima */
 .nav-links a.pulse{animation:nav-pulse 1.4s var(--ease)}
-.nav-links a.active.pulse{animation:rgb-flow 6s linear infinite}
+.nav-links a.active.pulse{animation:rgb-flow 6s steps(90) infinite}
 @keyframes nav-pulse{0%,100%{background-color:transparent}40%{background-color:rgba(255,255,255,.07)}}
 /* Rendimiento: sin "backdrop-filter". El fondo se mueve debajo cada 2 s y el desenfoque
    se recalculaba en cada cuadro. Un fondo casi opaco se ve igual y cuesta casi nada. */

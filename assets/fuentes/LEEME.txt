@@ -1,6 +1,9 @@
 FUENTES (css/style.css las carga desde esta carpeta, con font-display: swap)
 - grenze-gotisch-latin-600-normal.woff2 · Grenze Gotisch (Omnibus-Type) · SIL Open Font License 1.1.
   Se usa en la barra de navegación (Inicio, Recursos, Juegos, Comunidad).
+  Recortada (6.8 KB, antes 17.1 KB) a A-Z, a-z, ÁÉÍÓÚÜÑ, áéíóúüñ, espacio, · y guion: cualquier
+  texto de la barra en español se ve bien. Si necesitas otros signos, genérala de nuevo con
+  fonttools (pip install fonttools brotli) desde la fuente original de Google Fonts.
 - rubik-black-eito.woff2 · Rubik Black 900 (Hubert y Fischer) · SIL Open Font License 1.1.
   Se usa SOLO en el nombre central "E I T O": ancha, gruesa y con relleno limpio.
   Está recortada a las letras E, I, T, O (1.4 KB). Si cambias el nombre por otras letras,

@@ -115,10 +115,11 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
     }
-    // ~30 cuadros por segundo: suficiente para un movimiento tan lento y ahorra batería.
+    // Con música ~30 cuadros por segundo (siguen el ritmo); en pausa ~15: se mueven ~1 px por
+    // segundo y parpadean en ciclos de 4 a 14 s, así que no se nota y el celular trabaja la mitad.
     function frame(t) {
       raf = requestAnimationFrame(frame);
-      if (t - last < (REDUCED.matches ? 64 : 32)) return;
+      if (t - last < (REDUCED.matches || (!playing && boost < 0.05) ? 64 : 32)) return;
       const dt = Math.min(0.1, (t - (last || t)) / 1000); last = t;
       draw(dt, t);
     }

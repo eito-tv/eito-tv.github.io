@@ -459,11 +459,20 @@
     if (grid) {
       grid.innerHTML = games.map((g, i) => `
         <button class="game-tile pressable${g.image ? '' : ' no-img'}" type="button" data-game="${esc(g.id)}" aria-pressed="false" style="--c:${esc(g.accent || '#7fd6ff')};--i:${i}">
-          ${g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy" decoding="async" width="640" height="360">` : ''}
+          ${g.image ? `<img data-src="${esc(g.image)}" alt="" decoding="async" width="640" height="360">` : ''}
           <span class="tile-logo">${logoImg(g)}</span>
           <span class="tile-name">${esc(g.name)}</span>
         </button>`).join('');
       $$('img', grid).forEach(img => { img.onerror = () => { img.closest('.game-tile').classList.add('no-img'); img.remove(); }; });
+      // Rendimiento: las 7 fotos (~250 KB) se piden cuando la galería está a menos de ~1 pantalla
+      // de verse. Antes "loading=lazy" las pedía al abrir la página aunque la galería estuviera
+      // casi 3 pantallas más abajo en el celular (el navegador deja un margen muy grande).
+      const loadTiles = () => $$('img[data-src]', grid).forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) { io.disconnect(); loadTiles(); } },
+          { rootMargin: `${Math.round(window.innerHeight)}px 0px` });
+        io.observe(grid);
+      } else loadTiles();
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-game]');

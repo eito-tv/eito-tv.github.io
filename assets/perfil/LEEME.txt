@@ -2,7 +2,8 @@ LOGO Y PERFIL
 - eito-logo.webp / eito-logo.png ... tu logo (letras blancas, fondo transparente). Va dentro del aro RGB.
   eito-logo.webp mide 512x351 (en pantalla ocupa ~108-133 px: sobra nitidez en celulares x3).
   eito-logo.png se queda en 900x617: es la imagen para buscadores (JSON-LD de index.html).
-- eito-logo-mini.png ............... versión pequeña para la barra superior.
+- eito-logo-mini.webp .............. versión pequeña para la barra superior (240x165).
+- eito-logo-mini.png ............... el mismo en PNG (ya no se usa en la página).
 - favicon.png ...................... icono de la pestaña del navegador.
 El logo se convirtió de "blanco sobre negro" a "blanco sobre transparente" sin redibujar ni cambiar letras.
 
