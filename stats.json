@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-19T19:57:57Z",
+ "platforms": {
+  "discord": {
+   "ok": true,
+   "updatedAt": "2026-12-19T19:57:56Z",
+   "stats": {
+    "members": 1715,
+    "online": 222
+   }
+  },
+  "youtube": {
+   "ok": true,
+   "updatedAt": "2026-12-19T19:57:56Z",
+   "stats": {
+    "subscribers": 2810,
+    "videos": 10,
+    "views": 199163
+   }
+  },
+  "github": {
+   "ok": true,
+   "updatedAt": "2026-12-19T19:57:57Z",
+   "stats": {
+    "stars": 17,
+    "repos": 6,
+    "followers": 3
+   }
+  }
+ }
+}
