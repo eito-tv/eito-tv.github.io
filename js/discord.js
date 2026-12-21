@@ -88,8 +88,9 @@
     });
     countClock = 0;
   }
-  /* Un solo IntersectionObserver para el bloque de cifras: avisa una vez cuando entra
-     en pantalla y luego se desconecta. Sin soporte (navegadores viejos), arranca enseguida. */
+  /* Avisa una vez cuando el bloque de cifras se ve (E.whenSeen, js/nucleo.js). Si la persona
+     baja de golpe y el bloque queda atrás sin "verse", los contadores arrancan igual
+     (antes podían quedarse sin contar). */
   let onScreen = false, onScreenQueue = [];
   function whenOnScreen(fn) {
     if (onScreen) return fn();
@@ -97,12 +98,8 @@
     if (onScreenQueue.length > 1) return;
     const box = $('#hubStats');
     const fire = () => { onScreen = true; countClock = 0; const q = onScreenQueue; onScreenQueue = []; q.forEach(f => f()); };
-    if (!box || !('IntersectionObserver' in window)) return fire();
-    const io = new IntersectionObserver(entries => {
-      if (!entries.some(en => en.isIntersecting)) return;
-      io.disconnect(); fire();
-    }, { threshold: 0.5 });
-    io.observe(box);
+    if (!box || !E.whenSeen) return fire();
+    E.whenSeen(box, fire, 0.8);
   }
 
   /* Estado del bloque de Discord.

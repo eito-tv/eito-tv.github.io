@@ -10,7 +10,10 @@ Se ejecuta en tu computadora, no en la página:
 Te pedirá los datos de tu app, te dará un enlace para autorizar TU cuenta
 y, al pegar la dirección a la que te redirige, mostrará el token que debes
 guardar como secreto en GitHub. No guarda nada en disco.
+Los "Client secret" se escriben sin que se vean en pantalla. Se comprueba el parámetro
+"state" de la respuesta (protege de que te hagan pegar una dirección preparada por otro).
 """
+import getpass
 import json
 import sys
 import urllib.error
@@ -37,23 +40,30 @@ def get(url):
         sys.exit(f"Error {e.code}: {e.read().decode(errors='replace')[:400]}")
 
 
-def code_from(redirected):
+def code_from(redirected, state):
     q = urllib.parse.parse_qs(urllib.parse.urlparse(redirected.strip()).query)
     if "code" not in q:
         sys.exit("No encontré el parámetro 'code' en esa dirección.")
+    got = (q.get("state") or [""])[0].removesuffix("#_")
+    if got != state:
+        sys.exit("El parámetro 'state' no coincide: esa dirección no viene de este intento. Vuelve a empezar.")
     return q["code"][0].removesuffix("#_")
+
+
+def secret(prompt):
+    return getpass.getpass(prompt + " (no se verá al escribir): ").strip()
 
 
 def tiktok():
     ck = input("TikTok Client key: ").strip()
-    cs = input("TikTok Client secret: ").strip()
+    cs = secret("TikTok Client secret")
     redirect = input("Redirect URI registrada en la app (por ejemplo, tu página): ").strip()
     state = secrets.token_urlsafe(12)
     url = "https://www.tiktok.com/v2/auth/authorize/?" + urllib.parse.urlencode({
         "client_key": ck, "scope": "user.info.basic,user.info.stats", "response_type": "code",
         "redirect_uri": redirect, "state": state})
     print("\n1) Abre este enlace, inicia sesión con tu cuenta y acepta:\n" + url)
-    code = code_from(input("\n2) Pega aquí la dirección completa a la que te llevó: "))
+    code = code_from(input("\n2) Pega aquí la dirección completa a la que te llevó: "), state)
     tok = post("https://open.tiktokapis.com/v2/oauth/token/", {
         "client_key": ck, "client_secret": cs, "code": code,
         "grant_type": "authorization_code", "redirect_uri": redirect})
@@ -67,7 +77,7 @@ def tiktok():
 
 def twitch():
     cid = input("Twitch Client ID: ").strip()
-    cs = input("Twitch Client secret: ").strip()
+    cs = secret("Twitch Client secret")
     redirect = input("Redirect URI registrada en la app (por ejemplo http://localhost:3000): ").strip()
     state = secrets.token_urlsafe(12)
     url = "https://id.twitch.tv/oauth2/authorize?" + urllib.parse.urlencode({
@@ -75,7 +85,7 @@ def twitch():
         "scope": "moderator:read:followers", "state": state})
     print("\n1) Abre este enlace, inicia sesión con TU canal y acepta:\n" + url)
     print("   (Si la dirección final no carga, no importa: solo copia lo que quedó en la barra.)")
-    code = code_from(input("\n2) Pega aquí la dirección completa a la que te llevó: "))
+    code = code_from(input("\n2) Pega aquí la dirección completa a la que te llevó: "), state)
     tok = post("https://id.twitch.tv/oauth2/token", {
         "client_id": cid, "client_secret": cs, "code": code,
         "grant_type": "authorization_code", "redirect_uri": redirect})
@@ -89,13 +99,14 @@ def twitch():
 
 def instagram():
     cid = input("Instagram App ID: ").strip()
-    cs = input("Instagram App secret: ").strip()
+    cs = secret("Instagram App secret")
     redirect = input("Redirect URI registrada en la app: ").strip()
+    state = secrets.token_urlsafe(12)
     url = "https://www.instagram.com/oauth/authorize?" + urllib.parse.urlencode({
         "client_id": cid, "redirect_uri": redirect, "response_type": "code",
-        "scope": "instagram_business_basic"})
+        "scope": "instagram_business_basic", "state": state})
     print("\n1) Abre este enlace, inicia sesión con tu cuenta profesional y acepta:\n" + url)
-    code = code_from(input("\n2) Pega aquí la dirección completa a la que te llevó: "))
+    code = code_from(input("\n2) Pega aquí la dirección completa a la que te llevó: "), state)
     short = post("https://api.instagram.com/oauth/access_token", {
         "client_id": cid, "client_secret": cs, "grant_type": "authorization_code",
         "redirect_uri": redirect, "code": code})

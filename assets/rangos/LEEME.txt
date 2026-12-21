@@ -6,6 +6,8 @@ RANGOS COMPETITIVOS (flotan alrededor del perfil, junto a las estrellas)
 
 Origen: imágenes que dio Eito (carpeta "Imagenes de los rangos"), recortadas y reducidas
 a 220 px por el lado mayor (en pantalla miden 46-96 px: se ven nítidas en celulares x3).
+Cada una tiene además una versión de 160 px de ancho (nombre-160.webp) para celular: el
+navegador elige sola la que necesita (srcset en index.html). Si cambias un rango, cambia los dos.
 Licencia: NO son Creative Commons. Son marcas e imágenes de sus dueños, usadas igual que los
 logotipos de juegos (assets/logos-juegos/) para mostrar los rangos de Eito; el pie de la
 página aclara que pertenecen a sus dueños.

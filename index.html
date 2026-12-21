@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Seguridad: solo se cargan archivos de esta página. Conexiones externas: la API pública de Discord y el archivo de cifras (stats.json) que publica GitHub Actions. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://discord.com https://raw.githubusercontent.com; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <!-- Seguridad (CSP): solo se cargan archivos de esta página. Conexiones externas: la API pública de Discord y el archivo de cifras (stats.json) que publica GitHub Actions.
+       style-src-elem 'self': las hojas de estilo y bloques <style> solo pueden venir de esta página (se bloquea CSS inyectado).
+       'unsafe-inline' en style-src solo cubre los atributos style="--color…" que usa el diseño. Sin workers, objetos ni marcos.
+       upgrade-insecure-requests: en Safari también afecta a http://127.0.0.1; para probar en local con Safari usa https o quita esa palabra solo en tu copia. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://discord.com https://raw.githubusercontent.com; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#05070d">
   <title>EITO · Gaming, configs y comunidad en español</title>
@@ -58,20 +61,21 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fuentes/rubik-black-eito.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fuentes/grenze-gotisch-latin-600-normal.woff2" crossorigin>
   <link rel="preconnect" href="https://discord.com" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=19">
-  <link rel="stylesheet" href="css/animaciones.css?v=19">
-  <link rel="stylesheet" href="css/responsive.css?v=19">
-  <script src="js/config.js?v=19" defer></script>
-  <script src="js/nucleo.js?v=19" defer></script>
-  <script src="js/contenido.js?v=19" defer></script>
-  <script src="js/navegacion.js?v=19" defer></script>
-  <script src="js/discord.js?v=19" defer></script>
-  <script src="js/cifras.js?v=19" defer></script>
-  <script src="js/estrellas.js?v=19" defer></script>
-  <script src="js/espectro.js?v=19" defer></script>
-  <script src="js/reproductor.js?v=19" defer></script>
-  <script src="js/animaciones.js?v=19" defer></script>
-  <script src="js/app.js?v=19" defer></script>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/animaciones.css?v=20">
+  <link rel="stylesheet" href="css/responsive.css?v=20">
+  <script src="js/config.js?v=20" defer></script>
+  <script src="js/nucleo.js?v=20" defer></script>
+  <script src="js/contenido.js?v=20" defer></script>
+  <script src="js/navegacion.js?v=20" defer></script>
+  <script src="js/discord.js?v=20" defer></script>
+  <script src="js/cifras.js?v=20" defer></script>
+  <script src="js/estrellas.js?v=20" defer></script>
+  <script src="js/espectro.js?v=20" defer></script>
+  <script src="js/reproductor.js?v=20" defer></script>
+  <script src="js/animaciones.js?v=20" defer></script>
+  <script src="js/app.js?v=20" defer></script>
 </head>
 <body>
   <!-- Fondos (carrusel), estrellas y partículas de música -->
@@ -85,10 +89,10 @@
   <!-- Rangos competitivos flotando alrededor del perfil (decorativos). Van aquí y no en JS para
        verse desde el primer segundo. Imágenes en assets/rangos/; posición y tamaño en css/style.css (.r1 a .r4). -->
   <div class="rank-float" id="rankFloat" aria-hidden="true">
-    <img class="rank r1" src="assets/rangos/warzone-250.webp" alt="" width="185" height="220" decoding="async">
-    <img class="rank r2" src="assets/rangos/rango-dorado.webp" alt="" width="220" height="156" decoding="async">
-    <img class="rank r3" src="assets/rangos/brawl-pro.webp" alt="" width="220" height="194" decoding="async">
-    <img class="rank r4" src="assets/rangos/fortnite-unreal.webp" alt="" width="220" height="190" decoding="async">
+    <img class="rank r1" src="assets/rangos/warzone-250.webp" srcset="assets/rangos/warzone-250-160.webp 160w, assets/rangos/warzone-250.webp 185w" sizes="(max-width: 700px) 52px, 96px" alt="" width="185" height="220" decoding="async">
+    <img class="rank r2" src="assets/rangos/rango-dorado.webp" srcset="assets/rangos/rango-dorado-160.webp 160w, assets/rangos/rango-dorado.webp 220w" sizes="(max-width: 700px) 52px, 96px" alt="" width="220" height="156" decoding="async">
+    <img class="rank r3" src="assets/rangos/brawl-pro.webp" srcset="assets/rangos/brawl-pro-160.webp 160w, assets/rangos/brawl-pro.webp 220w" sizes="(max-width: 700px) 52px, 96px" alt="" width="220" height="194" decoding="async">
+    <img class="rank r4" src="assets/rangos/fortnite-unreal.webp" srcset="assets/rangos/fortnite-unreal-160.webp 160w, assets/rangos/fortnite-unreal.webp 220w" sizes="(max-width: 700px) 52px, 96px" alt="" width="220" height="190" decoding="async">
   </div>
 
   <!-- Barra de navegación -->
@@ -99,6 +103,7 @@
       <a href="#recursos" data-nav="recursos">Recursos</a>
       <a href="#juegos" data-nav="juegos">Juegos</a>
       <a href="#comunidad" data-nav="comunidad">Comunidad</a>
+      <a href="#proyectos" data-nav="proyectos" hidden>Proyectos</a>
     </div>
   </nav>
 
@@ -238,6 +243,12 @@
       <div class="section-title"><h2 id="t-juegos">MIS JUEGOS FAVORITOS</h2><i></i></div>
       <div class="game-strip" id="gameGrid"></div>
       <div class="game-detail expand" id="gameDetail" aria-live="polite"><div class="expand-inner"></div></div>
+    </section>
+
+    <!-- Proyectos (GitHub y más): se llena desde js/config.js › projects. Vacía = no se muestra. -->
+    <section class="section projects-section" id="proyectos" aria-labelledby="t-proyectos" hidden>
+      <div class="section-title"><h2 id="t-proyectos">MIS PROYECTOS</h2><i></i></div>
+      <div class="project-grid" id="projectGrid"></div>
     </section>
 
     <footer>E I T O · GAMING, CONFIGS Y COMUNIDAD EN ESPAÑOL<br><small>Página hecha por mí, sin rastreadores ni anuncios. Imágenes de juegos: capturas y arte promocional oficial de sus respectivos dueños.</small><p class="bg-caption" id="bgCaption"></p></footer>

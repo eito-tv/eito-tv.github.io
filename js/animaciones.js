@@ -84,33 +84,33 @@
   }
 
   /* ---------- Tarjetas que aparecen al desplazarse ----------
-     Solo las que están fuera de la pantalla al cargar (lo que ya se ve no se toca). */
+     Solo las que están fuera de la pantalla al cargar (lo que ya se ve no se toca).
+     Usa E.whenSeen (js/nucleo.js): aunque la persona baje de golpe y el navegador no alcance a
+     "ver" una tarjeta, al quedar atrás aparece igual (antes podía quedarse invisible). */
   function setupCardReveal() {
-    if (REDUCED.matches || !('IntersectionObserver' in window)) return;
+    if (REDUCED.matches || !E.whenSeen) return;
     const below = el => el.getBoundingClientRect().top > window.innerHeight;
-    const cards = $$('.social-card, .side-card, .clip-card').filter(below);
+    const cards = $$('.social-card, .side-card, .clip-card, .project-card').filter(below);
     // La galería de juegos en celular es una tira que se desliza de lado: las miniaturas de la
-    // derecha nunca "entran" en vertical. Por eso se observa la tira y aparecen todas juntas.
+    // derecha nunca "entran" en vertical. Por eso se vigila la tira y aparecen todas juntas.
     const strip = $('.game-strip');
     const tiles = strip && below(strip) ? $$('.game-tile', strip) : [];
     if (!cards.length && !tiles.length) return;
-    const show = (el, delay) => {
+    const done = el => { el.classList.remove('rv', 'rv-in'); el.style.removeProperty('--rvd'); };
+    const show = (el, delay, passed) => {
+      if (passed) { done(el); return; }                  // ya quedó atrás: aparece sin animación
       el.style.setProperty('--rvd', `${delay}ms`);
       el.classList.add('rv-in');
-      setTimeout(() => { el.classList.remove('rv', 'rv-in'); el.style.removeProperty('--rvd'); }, 1400 + delay);
+      setTimeout(() => done(el), 1400 + delay);
     };
     let batch = 0, batchTimer = 0;
-    const io = new IntersectionObserver(entries => entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      const el = en.target;
-      io.unobserve(el);
-      if (el === strip) { tiles.forEach((t, i) => show(t, Math.min(i, 7) * 60)); return; }
-      // Cascada: las que entran juntas se escalonan 70 ms entre sí.
-      show(el, Math.min(batch++, 6) * 70);
-      clearTimeout(batchTimer); batchTimer = setTimeout(() => { batch = 0; }, 120);
-    }), { rootMargin: '0px 0px -8% 0px' });
-    cards.forEach(el => { el.classList.add('rv'); io.observe(el); });
-    if (tiles.length) { tiles.forEach(t => t.classList.add('rv')); io.observe(strip); }
+    const cascade = () => { const d = Math.min(batch++, 6) * 70; clearTimeout(batchTimer); batchTimer = setTimeout(() => { batch = 0; }, 120); return d; };
+    // Cascada: las que llegan juntas se escalonan 70 ms entre sí.
+    cards.forEach(el => { el.classList.add('rv'); E.whenSeen(el, passed => show(el, passed ? 0 : cascade(), passed), 0.92); });
+    if (tiles.length) {
+      tiles.forEach(t => t.classList.add('rv'));
+      E.whenSeen(strip, passed => tiles.forEach((t, i) => show(t, Math.min(i, 7) * 60, passed)), 0.92);
+    }
   }
 
   function startMicroAnimations() {

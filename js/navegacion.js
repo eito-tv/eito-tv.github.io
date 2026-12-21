@@ -56,19 +56,16 @@
   }
 
   /* Al llegar a una sección (desplazándose a mano), su título se revela con un fundido corto.
-     Un solo IntersectionObserver; cada título se observa una vez y luego se deja de observar. */
+     Con E.whenSeen (js/nucleo.js): si se baja de golpe y el título queda atrás sin "verse",
+     aparece igual (antes podía quedarse invisible). */
   function setupSectionReveal() {
     const titles = $$('.section-title, .side-head');
-    if (!titles.length || REDUCED.matches || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(entries => entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      en.target.classList.add('seen');
-      io.unobserve(en.target);
-    }), { rootMargin: '0px 0px -12% 0px' });
+    if (!titles.length || REDUCED.matches || !E.whenSeen) return;
     titles.forEach(t => {
       // Lo que ya se ve al cargar no se oculta (sin saltos).
       if (t.getBoundingClientRect().top < window.innerHeight) return;
-      t.classList.add('reveal'); io.observe(t);
+      t.classList.add('reveal');
+      E.whenSeen(t, () => t.classList.add('seen'), 0.88);
     });
   }
 
@@ -96,7 +93,7 @@
     }));
 
     // Marca en la barra la sección visible (también al desplazarse a mano).
-    const ids = ['inicio', 'comunidad', 'recursos', 'juegos'];   // los clips no están en la barra
+    const ids = ['inicio', 'comunidad', 'recursos', 'juegos', 'proyectos'];   // los clips no están en la barra
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -104,12 +101,13 @@
       const line = (nav ? nav.getBoundingClientRect().bottom : 0) + window.innerHeight * 0.15;
       let current = 'inicio';
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      if (atBottom) current = 'juegos';
+      const shown = id => { const el = document.getElementById(id); return el && !el.hidden ? el : null; };
+      if (atBottom) current = shown('proyectos') ? 'proyectos' : 'juegos';
       else ids.forEach(id => {
-        const el = document.getElementById(id);
-        // Juegos y clips están al final y no siempre pueden subir hasta arriba:
+        const el = shown(id);
+        // Juegos, clips y proyectos están al final y no siempre pueden subir hasta arriba:
         // cuentan como activos cuando ya ocupan la parte alta de la pantalla.
-        const thr = id === 'juegos' || id === 'clips' ? Math.max(line, window.innerHeight * 0.62) : line;
+        const thr = id === 'juegos' || id === 'clips' || id === 'proyectos' ? Math.max(line, window.innerHeight * 0.62) : line;
         if (el && el.getBoundingClientRect().top <= thr) current = id;
       });
       if (current === 'clips') current = 'juegos';   // los clips son parte de la zona de juegos
@@ -117,7 +115,7 @@
     };
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     window.addEventListener('resize', update, { passive: true });
-    update();
+    requestAnimationFrame(update);   // en el siguiente cuadro: medir justo al armar la página obligaba a recalcular el diseño
     setupScrollHint();
     setupSectionReveal();
   }

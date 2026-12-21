@@ -269,6 +269,7 @@ def fetch_github() -> dict:
     base = f"https://api.github.com/users/{urllib.parse.quote(user)}"
     profile = http_json(base, headers=headers)
     stars, repos, page = 0, 0, 1
+    per_repo = {}
     while page <= 5:  # hasta 500 repositorios públicos
         batch = http_json(f"{base}/repos?per_page=100&type=owner&page={page}", headers=headers)
         if not isinstance(batch, list) or not batch:
@@ -276,11 +277,16 @@ def fetch_github() -> dict:
         for r in batch:
             if not r.get("fork"):
                 repos += 1
-                stars += as_count(r.get("stargazers_count", 0))
+                n = as_count(r.get("stargazers_count", 0))
+                stars += n
+                name = str(r.get("name") or "")
+                # "repo:<nombre>" → estrellas de ese repositorio (js/contenido.js › proyectos).
+                if n > 0 and name and len(per_repo) < 100:
+                    per_repo[f"repo:{name}"] = n
         if len(batch) < 100:
             break
         page += 1
-    return {"stars": stars, "repos": repos, "followers": as_count(profile.get("followers", 0))}
+    return {"stars": stars, "repos": repos, "followers": as_count(profile.get("followers", 0)), **per_repo}
 
 
 FETCHERS = {
@@ -306,6 +312,19 @@ def load_previous(path: str | None) -> dict:
         return {}
 
 
+def error_code(e: Exception) -> str:
+    """Código corto y genérico para el stats.json público."""
+    text = str(e)
+    if text.startswith("HTTP "):
+        code = text[5:8]
+        return f"http_{code}" if code.isdigit() else "http"
+    if text.startswith("sin conexión"):
+        return "sin_conexion"
+    if isinstance(e, ValueError):
+        return "dato_no_valido"
+    return "fallo"
+
+
 def build(previous: dict, only: list[str] | None = None) -> dict:
     result = {}
     for pid, fetch in FETCHERS.items():
@@ -318,7 +337,9 @@ def build(previous: dict, only: list[str] | None = None) -> dict:
             print(f"· {pid}: sin configurar (se omite)")
         except Exception as e:  # noqa: BLE001 - cualquier fallo conserva el dato anterior
             msg = str(e)[:160]
-            entry = {"ok": False, "error": msg}
+            # stats.json es público: solo un código genérico (nunca el texto de la API, que puede
+            # describir tu configuración). El detalle queda en el registro del workflow.
+            entry = {"ok": False, "error": error_code(e)}
             if old.get("stats") and old.get("updatedAt"):
                 entry.update(updatedAt=old["updatedAt"], stats=old["stats"])  # último dato válido
             result[pid] = entry

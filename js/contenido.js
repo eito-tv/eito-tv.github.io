@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const E = window.EITO = window.EITO || {};
-  const { CFG, LINKS, $, $$, esc, IS_ANDROID, IS_IOS, IS_MOBILE, IN_APP_BROWSER, mq, REDUCED, SMALL, safe, ICON, toast, copyText, showManualCopy, openInApp, qrMarkup, actionsMarkup, bindActions, expanders, makeExpander, idle, prebuildPanels, pulseBlock, flash, glideTo, navOffset } = E;
+  const { CFG, LINKS, $, $$, esc, IS_ANDROID, IS_IOS, IS_MOBILE, IN_APP_BROWSER, mq, REDUCED, SMALL, safe, ICON, toast, copyText, showManualCopy, openInApp, qrMarkup, actionsMarkup, bindActions, expanders, makeExpander, idle, prebuildPanels, pulseBlock, flash, glideTo, navOffset, safeUrl, whenSeen } = E;
 
   /* =========================================================
      PERFIL
@@ -101,7 +101,7 @@
     const d = CFG.discord || {};
     if (d.serverName) $('#serverName').textContent = d.serverName;
     if (d.description) $('#serverDesc').textContent = d.description;
-    const url = LINKS.discordInvite;
+    const url = safeUrl(LINKS.discordInvite);
     const hub = $('#comunidad');
     const btn = $('#joinBtn');
     if (!url) { btn.hidden = true; return; }
@@ -179,7 +179,7 @@
      exacto) con el formato de arriba. Si una cifra en vivo llega cuando la tarjeta ya contó, se
      cambia sin repetir el conteo. */
   const counted = new WeakSet();   // tarjetas que ya hicieron su conteo
-  let countIO = null, countK = 0;
+  let countK = 0;
   function parseCount(el) {
     if (el.dataset.n) return { n: Number(el.dataset.n), fmt: formatCount };
     const m = /^(\d[\d,]*)(.*)$/.exec((el.dataset.count || '').trim());
@@ -201,18 +201,19 @@
     el.textContent = x.fmt(0);
     requestAnimationFrame(step);
   }
+  /* Con E.whenSeen (js/nucleo.js): si se baja de golpe y la tarjeta queda atrás sin "verse",
+     la cifra se muestra completa (antes podía quedarse en 0). */
   function prepareCount(el, card) {
-    if (!el || counted.has(card) || REDUCED.matches || !('IntersectionObserver' in window)) return;
+    if (!el || counted.has(card) || REDUCED.matches || !whenSeen) return;
     const x = parseCount(el);
     if (!x || !(x.n > 0)) return;
     el.textContent = x.fmt(0);
-    if (!countIO) countIO = new IntersectionObserver(entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      countIO.unobserve(e.target);
-      const c = e.target.closest('.social-card'); if (c) counted.add(c);
-      setTimeout(() => runCount(e.target), (countK++ % 6) * 110);
-    }), { threshold: 0.6 });
-    countIO.observe(el);
+    whenSeen(el, passed => {
+      if (!el.isConnected) return;                  // la cifra se reemplazó por la real
+      counted.add(card);
+      if (passed) { el.textContent = x.fmt(x.n); el.classList.add('counted'); return; }
+      setTimeout(() => runCount(el), (countK++ % 6) * 110);
+    }, 0.9);
   }
 
   /* Cifras en vivo (las trae js/cifras.js desde stats.json). */
@@ -244,11 +245,11 @@
       const el = tpl.content.firstElementChild;
       const old = $('.sc-stat', entry.card);
       if (!el || !old) return;
-      const oldNum = $('b', old); if (oldNum && countIO) countIO.unobserve(oldNum);
       old.replaceWith(el);
       prepareCount($('b[data-n]', el), entry.card);
     }));
     $$('[data-live-row]').forEach(row => { row.innerHTML = liveRowInner(row.dataset.liveRow); row.hidden = !row.innerHTML; });
+    safe('estrellas de proyectos', applyProjectStars);
   }
 
   function renderSocials() {
@@ -256,7 +257,7 @@
     if (!grid) return;
     const frag = document.createDocumentFragment();
     (CFG.socials || []).forEach((s, i) => {
-      const url = (s.id === 'github' && LINKS.githubAutoexec) || LINKS[s.urlKey || s.id] || '';
+      const url = safeUrl((s.id === 'github' && LINKS.githubAutoexec) || LINKS[s.urlKey || s.id] || '');
       const card = document.createElement('article');
       card.className = `social-card ${s.theme || s.id}${s.theme ? ` ${s.id}` : ''}${s.stat ? ' has-stat' : ''}`;
       card.style.setProperty('--i', i);
@@ -324,8 +325,8 @@
   function renderResources() {
     const grid = $('#resourceGrid');
     if (!grid) return;
-    const list = (CFG.resources || []).filter(r => r && (r.file || r.url));
-    const guideList = (CFG.guides || []).filter(g => g && g.url);
+    const list = (CFG.resources || []).map(r => r && Object.assign({}, r, { url: safeUrl(r.url), file: safeUrl(r.file) })).filter(r => r && (r.file || r.url));
+    const guideList = (CFG.guides || []).map(g => g && Object.assign({}, g, { url: safeUrl(g.url) })).filter(g => g && g.url);
     const card = $('#recursos');
     if (!list.length && !guideList.length) {
       if (card) card.hidden = true;
@@ -388,7 +389,7 @@
     });
     if (same) { panel.classList.remove('open'); panel.inert = true; selectedGame = null; return; }
     selectedGame = id;
-    const p = g.profile || {};
+    const p = Object.assign({}, g.profile, { url: safeUrl((g.profile || {}).url) });
     const actions = [];
     if (p.url) actions.push(`<a class="act pressable" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${ICON.web}<span>${esc(p.label || 'Ver mi perfil')}</span></a>`);
     if (p.copy) actions.push(`<button class="act pressable" type="button" data-act="copy" data-value="${esc(p.copy)}" data-msg="${esc(p.msg || 'Copiado')}">${ICON.copy}<span>Copiar: ${esc(p.copy)}</span></button>`);
@@ -467,12 +468,9 @@
       // Rendimiento: las 7 fotos (~250 KB) se piden cuando la galería está a menos de ~1 pantalla
       // de verse. Antes "loading=lazy" las pedía al abrir la página aunque la galería estuviera
       // casi 3 pantallas más abajo en el celular (el navegador deja un margen muy grande).
+      // frac 2 = cuando la galería está a una pantalla de verse (o si ya se pasó de largo).
       const loadTiles = () => $$('img[data-src]', grid).forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver(en => { if (en.some(x => x.isIntersecting)) { io.disconnect(); loadTiles(); } },
-          { rootMargin: `${Math.round(window.innerHeight)}px 0px` });
-        io.observe(grid);
-      } else loadTiles();
+      if (whenSeen) whenSeen(grid, loadTiles, 2); else loadTiles();
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-game]');
@@ -488,26 +486,27 @@
     const row = $('#gameProfiles');
     if (row) {
       // Solo perfiles con enlace o algo que copiar (sin "Perfil próximamente").
-      row.innerHTML = (CFG.gameProfiles || []).map((g, i) => (g.url || g.copy ? i : -1)).filter(i => i >= 0).map(i => {
-        const g = CFG.gameProfiles[i];
-        const state = g.url || g.copy ? (g.detail || 'Ver perfil') : 'Perfil próximamente';
-        const hint = g.url ? `Abrir mi perfil de ${g.name}` : g.copy ? `Copiar ${g.copy}` : `${g.name}: perfil próximamente`;
-        return `<button class="gp-btn pressable${g.url || g.copy ? '' : ' soon'}${g.copy && !g.url ? ' copyable' : ''}" type="button" data-i="${i}" style="--c:${esc(g.color || '#7fd6ff')}" title="${esc(hint)}" aria-label="${esc(hint)}" data-tap>
+      row.innerHTML = (CFG.gameProfiles || []).map((g, i) => ({ g, i, url: safeUrl(g.url) })).filter(({ g, url }) => url || g.copy).map(({ g, i, url }) => {
+        const state = g.detail || (url ? 'Ver perfil' : g.copy);
+        const hint = url ? `Abrir mi perfil de ${g.name}` : `Copiar ${g.copy}`;
+        const attrs = `style="--c:${esc(g.color || '#7fd6ff')}" title="${esc(hint)}" data-tap`;
+        const inner = `
           <span class="gp-icon">${g.icon ? `<img class="glyph" src="assets/${esc(g.icon)}" alt="" width="26" height="26">`
-            : g.logo ? `<img class="logo${g.invert ? ' invert' : ''}" src="${esc(g.logo)}" alt="" decoding="async">` : `<b>${esc(g.name[0])}</b>`}</span>
+            : g.logo ? `<img class="logo${g.invert ? ' invert' : ''}" src="${esc(g.logo)}" alt="" decoding="async">` : `<b>${esc(String(g.name || '?')[0])}</b>`}</span>
           <b>${esc(g.name)}</b>
-          <span>${esc(state)}</span>
-        </button>`; }).join('');
+          <span class="gp-detail">${esc(state)}</span>
+          <span class="sr-only"> · ${url ? 'abrir mi perfil' : 'copiar'}</span>`;
+        return url
+          ? `<a class="gp-btn pressable" href="${esc(url)}" target="_blank" rel="noopener noreferrer" ${attrs}>${inner}</a>`
+          : `<button class="gp-btn pressable copyable" type="button" data-i="${i}" ${attrs}>${inner}</button>`;
+      }).join('');
       row.addEventListener('click', async e => {
-        const b = e.target.closest('.gp-btn');
+        const b = e.target.closest('button.gp-btn');
         if (!b) return;
         const g = CFG.gameProfiles[Number(b.dataset.i)];
-        if (!g) return;
-        if (g.url) window.open(g.url, '_blank', 'noopener');
-        else if (g.copy) {
-          if (await copyText(g.copy)) { toast(`✓ ${g.copyMsg || 'Copiado'}`); pulseBlock(b, 'copied-flash'); }
-          else showManualCopy(b.parentElement, g.copy);
-        } else toast(`Todavía no hay un enlace configurado para mi perfil de ${g.name}. Próximamente.`, 'info', 3600);
+        if (!g || !g.copy) return;
+        if (await copyText(g.copy)) { toast(`✓ ${g.copyMsg || 'Copiado'}`); pulseBlock(b, 'copied-flash'); }
+        else showManualCopy(b.parentElement, g.copy);
       });
     }
   }
@@ -532,7 +531,7 @@
     if (ONE_COLUMN.addEventListener) ONE_COLUMN.addEventListener('change', placeClips);
     const grid = $('#clipGrid');
     if (!grid) return;
-    const clips = (CFG.clips || []).filter(c => c && (c.video || c.url));
+    const clips = (CFG.clips || []).map(c => c && Object.assign({}, c, { url: safeUrl(c.url), video: safeUrl(c.video), thumb: safeUrl(c.thumb) })).filter(c => c && (c.video || c.url));
     if (!clips.length) {
       // Sin clips todavía: la sección no se muestra (nada de "Próximamente").
       const sec = $('#clips'); if (sec) sec.hidden = true;
@@ -562,6 +561,65 @@
   }
 
   /* =========================================================
+     PROYECTOS (GitHub y más) · se llena desde config.js › projects
+     - Vacía = la sección y su botón en la barra no se muestran.
+     - repo: 'usuario/repositorio' → estrellas reales (stats.json › github › repo:nombre).
+     - Solo enlaces seguros (safeUrl). Sin imagen: el símbolo de GitHub o uno genérico.
+     ========================================================= */
+  const PJ_MARK_GH = '<img class="pj-mark" src="assets/github.svg" alt="" width="44" height="44">';
+  const PJ_MARK = `<span class="pj-mark generic">${resIcon('crate')}</span>`;
+  function projectStars(repo) {
+    const gh = (E.liveData || {}).github;
+    const name = String(repo || '').split('/').pop();
+    const v = gh && name ? gh.stats[`repo:${name}`] : undefined;
+    return Number.isFinite(v) ? v : null;
+  }
+  function applyProjectStars() {
+    $$('.pj-stars[data-repo]').forEach(el => {
+      const n = projectStars(el.dataset.repo);
+      if (n == null) return;
+      el.innerHTML = `${statIcon('star')}<b>${esc(formatCount(n))}</b><span class="sr-only"> estrellas en GitHub</span>`;
+      el.title = `${nfInt.format(n)} estrellas en GitHub · cifra real`;
+      el.hidden = false;
+    });
+  }
+  function renderProjects() {
+    const sec = $('#proyectos'), grid = $('#projectGrid');
+    const navLink = $('.nav-links a[data-nav="proyectos"]');
+    if (!sec || !grid) return;
+    const list = (CFG.projects || []).map(p => p && Object.assign({}, p, { url: safeUrl(p.url), image: safeUrl(p.image) }))
+      .filter(p => p && p.title && p.url);
+    if (!list.length) { sec.hidden = true; if (navLink) navLink.hidden = true; return; }
+    sec.hidden = false;
+    if (navLink) {
+      navLink.hidden = CFG.projectsInNav === false;
+      navLink.parentElement.classList.toggle('has-projects', !navLink.hidden);   // barra con 5 botones (responsive.css)
+    }
+    grid.innerHTML = list.map((p, i) => {
+      const gh = /^https:\/\/github\.com\//i.test(p.url);
+      const action = p.action || (gh ? 'Ver en GitHub' : 'Abrir');
+      const extra = (Array.isArray(p.links) ? p.links : [])
+        .map(l => ({ label: l && l.label, url: safeUrl(l && l.url) })).filter(l => l.label && l.url)
+        .map(l => `<a class="act pressable" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${ICON.web}<span>${esc(l.label)}</span></a>`).join('');
+      const tags = (Array.isArray(p.tags) ? p.tags : []).slice(0, 4).map(t => `<span class="pj-tag">${esc(t)}</span>`).join('');
+      return `
+      <article class="project-card" style="--i:${i}${p.color ? `;--c:${esc(p.color)}` : ''}">
+        <div class="pj-art${p.image ? '' : ' no-img'}">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" decoding="async" width="640" height="360">` : (gh ? PJ_MARK_GH : PJ_MARK)}</div>
+        <div class="pj-body">
+          <h3>${esc(p.title)}</h3>
+          ${p.desc ? `<p>${esc(p.desc)}</p>` : ''}
+          <div class="pj-meta">${tags}${p.repo ? `<span class="pj-stars" data-repo="${esc(p.repo)}" hidden></span>` : ''}</div>
+          <div class="acts"><a class="act pressable" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${ICON.web}<span>${esc(action)}</span></a>${extra}</div>
+        </div>
+      </article>`;
+    }).join('');
+    $$('.pj-art img:not(.pj-mark)', grid).forEach(im => {
+      im.onerror = () => { const art = im.closest('.pj-art'); if (art) { art.classList.add('no-img'); art.innerHTML = PJ_MARK; } };
+    });
+    applyProjectStars();
+  }
+
+  /* =========================================================
      TOQUES: un arrastre no activa botones por accidente
      ========================================================= */
   function setupTapGuard() {
@@ -576,5 +634,5 @@
     }, true);
   }
 
-  Object.assign(E, { renderProfile, startBackgrounds, renderDiscordHub, renderSocials, renderResources, renderGames, renderClips, setupTapGuard, lightUpChips, selectGame, applyLiveStats, formatCount });
+  Object.assign(E, { renderProfile, startBackgrounds, renderDiscordHub, renderSocials, renderResources, renderGames, renderClips, renderProjects, setupTapGuard, lightUpChips, selectGame, applyLiveStats, formatCount });
 })();

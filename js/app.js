@@ -10,7 +10,7 @@
   const E = window.EITO;
   if (!E || !E.safe) { document.documentElement.classList.add('js-ready'); return; }
   const { CFG, REDUCED, safe, prebuildPanels, renderProfile, bindActions, setupTapGuard, renderDiscordHub, renderSocials,
-    renderResources, renderGames, renderClips, setupNav, setupPlayer, startBackgrounds, startStats, startLiveStats, startMicroAnimations } = E;
+    renderResources, renderGames, renderClips, renderProjects, setupNav, setupPlayer, startBackgrounds, startStats, startLiveStats, startMicroAnimations } = E;
 
   /* =========================================================
      INICIO
@@ -44,6 +44,7 @@
   safe('recursos', renderResources);
   safe('juegos', renderGames);
   safe('clips', renderClips);
+  if (renderProjects) safe('proyectos', renderProjects);   // config.js › projects (vacía = oculta)
   safe('navegación', setupNav);
   safe('reproductor', setupPlayer);
   safe('fondos', startBackgrounds);

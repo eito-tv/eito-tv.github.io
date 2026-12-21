@@ -1,4 +1,4 @@
-E I T O · PÁGINA PERSONAL (versión 19)
+E I T O · PÁGINA PERSONAL (versión 20)
 ======================================
 
 ARCHIVOS
@@ -15,6 +15,7 @@ ARCHIVOS
 - scripts/ y .github/ ... actualizador automático de cifras (GitHub Actions) y scripts/version.py
                           (sube el número ?v= de index.html). .github/dependabot.yml avisa cada
                           semana si hay versiones nuevas de las acciones del workflow.
+                          scripts/revisar_pagina.py revisa la página antes de publicar (ver abajo).
 - 404.html, robots.txt y sitemap.xml ... página de error y archivos para buscadores.
 
 
@@ -34,7 +35,13 @@ CAMBIOS FRECUENTES (todo en js/config.js)
                          nombre-movil.webp a assets/fondos/ y agrega una línea.
 - Rangos flotantes ..... los 4 emblemas alrededor del logo están en index.html (bloque
                          "rank-float") y en assets/rangos/ (ver su LEEME). Se ven desde que abre
-                         la página; con "reducir animaciones" flotan muy despacio.
+                         la página; con "reducir animaciones" flotan muy despacio. Cada uno tiene
+                         dos tamaños (nombre.webp y nombre-160.webp): el navegador elige.
+- Proyectos ............ sección projects (GitHub y más). Vacía = no se muestra. Cada proyecto:
+                         title, desc, url (obligatoria), repo ('usuario/repositorio' → sus
+                         estrellas reales), tags, image, color, action y links (botones extra).
+                         Con proyectos aparece "Proyectos" en la barra (projectsInNav: false
+                         para que no). Ejemplo listo en config.js.
 - Botones de juegos .... sección games. Los botones bajo tu nombre (solo logotipo) y la
                          galería usan la MISMA acción: bajan despacio a la tarjeta del juego
                          y abren su ficha. Logotipos oficiales en assets/logos-juegos/.
@@ -54,6 +61,34 @@ CAMBIOS FRECUENTES (todo en js/config.js)
 - Perfiles de juegos ... sección gameProfiles (Steam, Roblox y Xbox abren su perfil; Epic,
                          Brawl Stars y PlayStation copian tu nombre o etiqueta). Sin url ni
                          copy, el perfil no se muestra.
+- Enlaces seguros ...... todos los enlaces de config.js pasan por un filtro: solo https, http,
+                         mailto, steam:, spotify: y discord:. Uno con javascript: o data: se
+                         descarta (no se muestra). Copia siempre el enlace completo (https://…).
+
+
+AGREGAR COSAS NUEVAS (la página está preparada para crecer)
+- Un proyecto, clip, recurso o red: solo js/config.js (cada sección explica sus campos).
+- Una sección nueva: 1) en index.html, un <section class="section" id="nombre"> con su título
+  (copia la de Proyectos); 2) sus estilos al final de css/style.css (y celular en
+  responsive.css); 3) una función renderNombre() en js/contenido.js que la llene desde config.js
+  y se llame en js/app.js con safe('nombre', renderNombre) (si falla, el resto sigue); 4) si debe
+  ir en la barra, un <a data-nav="nombre"> en la barra y "nombre" en js/navegacion.js › ids.
+- Animaciones al llegar: E.whenSeen(elemento, función) de js/nucleo.js (no IntersectionObserver
+  solo): también funciona si la persona baja de golpe.
+- Enlaces en código nuevo: pásalos por E.safeUrl() y usa target="_blank" rel="noopener noreferrer".
+- Antes de publicar: python scripts/revisar_pagina.py (ver REVISAR).
+
+
+REVISAR ANTES DE PUBLICAR
+    python scripts/revisar_pagina.py                        tu copia local
+    python scripts/revisar_pagina.py https://eito-tv.github.io/    la publicada
+Abre la página en PC, tableta, Android, un Android lento, TikTok, celular de 320 px, iPhone e
+Instagram en iPhone, y avisa de errores de JavaScript, violaciones de seguridad (CSP), cosas que
+se salen por los lados, tarjetas que se quedan invisibles, imágenes rotas, textos de menos de
+12 px y saltos de diseño. Necesita (una vez): pip install playwright  y
+python -m playwright install chromium webkit. WebKit es el motor de Safari y de las apps en iPhone.
+Nota: la seguridad (CSP) incluye upgrade-insecure-requests; Safari lo aplica también a
+http://127.0.0.1, así que el script lo quita SOLO al probar en local (la página no cambia).
 
 
 PUBLICAR (GitHub Pages)
@@ -61,7 +96,7 @@ Es una página estática: no necesita compilar nada. GitHub Pages publica la ram
 Al cambiar CSS o JS, sube el número de versión para que los navegadores no usen la versión
 vieja guardada. Un solo comando cambia todas las líneas ?v= de index.html y el título de este
 LEEME (desde la carpeta de la página):
-    python scripts/version.py         sube 1 (17 → 18)
+    python scripts/version.py         sube 1 (20 → 21)
     python scripts/version.py 20      pone la versión 20
     python scripts/version.py --ver   solo muestra la versión actual
 qrcode.js toma solo el mismo número (no hay que tocarlo).

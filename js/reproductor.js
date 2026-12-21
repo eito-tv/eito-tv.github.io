@@ -79,7 +79,8 @@
       playBtn.disabled = true; seek.disabled = true;
       $('#trackTitle').textContent = 'Sin canción';
       coverEl.classList.add('generic');
-      say('Agrega tu canción en js/config.js › music.tracks.');
+      say('La música no está disponible por ahora.');
+      console.warn('[EITO] Sin canciones: agrega una en js/config.js › music.tracks.');
       return;
     }
     const startOf = t => Math.max(0, Number(t.startSeconds) || 0);
@@ -119,7 +120,7 @@
       graphTried = true;
       if (location.protocol === 'file:') {
         // Abierta como archivo local, el navegador bloquea el análisis (y silenciaría el audio).
-        modeWhy = 'Abriste la página como archivo local: el navegador no deja analizar el audio. Ábrela con ABRIR-EITO-LOCAL.bat (o desde tu servidor) para ver el espectro.';
+        modeWhy = 'Abriste la página como archivo local: el navegador no deja analizar el audio. Ábrela desde un servidor (GitHub Pages o python -m http.server) para ver el espectro.';
         console.info('[EITO] ' + modeWhy);
         updateMode();
         return Promise.resolve(false);
@@ -153,6 +154,10 @@
     function play() {
       wantPlay = true;
       const t = tracks[idx];
+      // iPhone/iPad (Safari 17+ y las apps que lo usan, como Instagram o TikTok): el sonido que pasa
+      // por el analizador cuenta como "ambiente" y se silencia con el interruptor de silencio.
+      // "playback" lo marca como música, igual que un reproductor normal (Audio Session API).
+      if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (_) { /* sin soporte */ } }
       if (ac && ac.state !== 'running') ac.resume().catch(() => {});
       const graph = connectGraph();             // se crea dentro del toque (lo exigen los navegadores)
       if (!primed) {
@@ -160,7 +165,7 @@
         const st = startOf(t);
         const jump = () => {
           if (st && audio.duration && st < audio.duration - 0.5) { try { audio.currentTime = st; } catch (_) {} }
-          else if (st && audio.duration && st >= audio.duration - 0.5) say(`El segundo de inicio (${st}) es mayor que la duración; suena desde el principio.`);
+          else if (st && audio.duration && st >= audio.duration - 0.5) console.warn(`[EITO] music.startSeconds (${st}) es mayor que la duración de la canción: suena desde el principio.`);
         };
         if (audio.readyState >= 1) jump();
         else { audio.muted = true; audio.addEventListener('loadedmetadata', () => { jump(); setTimeout(() => { audio.muted = false; }, 120); }, { once: true }); }
@@ -199,7 +204,8 @@
     audio.addEventListener('error', () => {
       if (!audio.getAttribute('src')) return;
       wantPlay = false; audio.muted = false; setPlaying(false); setState('error'); primed = false;
-      say(`No se pudo cargar el audio (${tracks[idx].file.split('/').pop()}). Revisa que el archivo esté en assets/audio/ y la ruta en js/config.js.`);
+      say('No se pudo cargar la canción. Inténtalo de nuevo más tarde.');
+      console.warn(`[EITO] No se pudo cargar ${tracks[idx].file}: revisa que el archivo esté en assets/audio/ y su ruta en js/config.js.`);
     });
     audio.addEventListener('timeupdate', () => {
       if (!audio.duration) return;
@@ -222,9 +228,11 @@
     seek.addEventListener('pointerup', commitSeek);
     seek.addEventListener('touchend', commitSeek, { passive: true });
     const volWrap = $('#volWrap');
+    let iosVolTip = false;
     const setVol = () => {
       const v = Number(vol.value) / 100;
       if (gain) gain.gain.value = v; else audio.volume = v;
+      if (!gain && IS_IOS && graphTried && !iosVolTip) { iosVolTip = true; toast('En iPhone el volumen se cambia con los botones del teléfono', 'info', 3600); }
       volWrap.style.setProperty('--v', v.toFixed(3));
       vol.setAttribute('aria-valuetext', `${vol.value} %`);
       volWrap.classList.toggle('muted', v === 0);

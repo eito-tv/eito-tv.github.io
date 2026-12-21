@@ -17,7 +17,14 @@
   const IS_ANDROID = /Android/i.test(UA);
   const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const IS_MOBILE = IS_ANDROID || IS_IOS;
-  const IN_APP_BROWSER = /TikTok|BytedanceWebview|musical_ly|Instagram|FBAN|FBAV|FB_IAB/i.test(UA);
+  /* Navegador integrado de una app (abre la página dentro de TikTok, Instagram, Facebook, etc.).
+     - Por nombre: TikTok, Instagram, Facebook/Messenger, Snapchat, X/Twitter, Pinterest, LinkedIn,
+       Threads, LINE y WeChat.
+     - Android: cualquier vista web de app lleva "; wv)" en su identificador.
+     - iPhone: las vistas web de app (WKWebView) no llevan "Safari/" (Safari, Chrome y Firefox sí). */
+  const IN_APP_BROWSER = /TikTok|BytedanceWebview|musical_ly|Instagram|FBAN|FBAV|FB_IAB|Messenger|Snapchat|Twitter|Pinterest|LinkedInApp|Barcelona|Line\/|MicroMessenger/i.test(UA)
+    || (IS_ANDROID && /; wv\)/.test(UA))
+    || (IS_IOS && /AppleWebKit/i.test(UA) && !/Safari\//i.test(UA));
   const mq = q => (window.matchMedia ? window.matchMedia(q) : { matches: false, addEventListener() {} });
   const REDUCED = mq('(prefers-reduced-motion: reduce)');
   const SMALL = mq('(max-width: 700px)');
@@ -29,6 +36,60 @@
 
   /** Ejecuta un bloque sin que un error detenga la página. */
   const safe = (name, fn) => { try { fn(); } catch (e) { console.warn(`[EITO] ${name}:`, e); } };
+
+  /** Enlaces seguros: solo https, http, mailto, steam, spotify, discord y rutas de esta página.
+      Cualquier otra cosa (javascript:, data:, vbscript:…) se descarta: un enlace mal pegado en
+      config.js nunca puede ejecutar código en la página. */
+  const SAFE_SCHEME = /^(https?|mailto|steam|spotify|discord):/i;
+  function safeUrl(value) {
+    const s = String(value == null ? '' : value).trim();
+    if (!s) return '';
+    const bare = s.replace(/[\u0000-\u0020\u007F]+/g, '');          // "java\tscript:" sigue siendo javascript:
+    if (/^[a-z][a-z0-9+.-]*:/i.test(bare)) return SAFE_SCHEME.test(bare) ? s : '';
+    if (bare.startsWith('//')) return 'https:' + s;                     // //sitio.com → https://sitio.com
+    return s;                                                          // assets/…, ./, /, #ancla
+  }
+
+  /* =========================================================
+     AL LLEGAR A UN ELEMENTO (apariciones, conteos y carga diferida)
+     IntersectionObserver solo avisa si el navegador ALCANZA a ver el elemento dentro de la
+     pantalla. Con un deslizón rápido (o en Safari/iPhone, que revisa menos seguido) se lo
+     saltaba: la tarjeta se quedaba invisible y su cifra en 0. Aquí cuenta como visto si ya
+     entró O si ya quedó atrás (arriba). Un solo escucha de scroll para todo, como mucho un
+     cálculo por cuadro, y se apaga solo cuando ya no queda nada pendiente.
+     frac: 0.92 = cuando su borde de arriba pasa el 92 % de la pantalla; 2 = una pantalla antes.
+     cb(pasado): pasado = true si el elemento ya está arriba, fuera de la vista (sin animación).
+     ========================================================= */
+  const seenList = [];
+  let seenRaf = 0;
+  function seenCheck() {
+    seenRaf = 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const atEnd = window.scrollY + vh >= document.documentElement.scrollHeight - 2;   // al final todo cuenta
+    for (let i = seenList.length - 1; i >= 0; i--) if (!seenList[i].el.isConnected) seenList.splice(i, 1);   // ya no existe
+    const due = seenList.filter(it => {
+      const r = it.el.getBoundingClientRect();
+      if (!r.width && !r.height && !atEnd) return false;                // oculto por ahora: espera
+      return atEnd || r.top < vh * it.frac;
+    });
+    if (!due.length) {
+      if (!seenList.length) { window.removeEventListener('scroll', seenSchedule); window.removeEventListener('resize', seenSchedule); }
+      return;
+    }
+    due.forEach(it => seenList.splice(seenList.indexOf(it), 1));
+    if (!seenList.length) { window.removeEventListener('scroll', seenSchedule); window.removeEventListener('resize', seenSchedule); }
+    due.forEach(it => safe('al llegar', () => it.cb(it.el.getBoundingClientRect().bottom <= 0)));
+  }
+  function seenSchedule() { if (!seenRaf) seenRaf = requestAnimationFrame(seenCheck); }
+  function whenSeen(el, cb, frac = 0.92) {
+    if (!el || typeof cb !== 'function') return;
+    if (!seenList.length) {
+      window.addEventListener('scroll', seenSchedule, { passive: true });
+      window.addEventListener('resize', seenSchedule, { passive: true });
+    }
+    seenList.push({ el, cb, frac });
+    seenSchedule();
+  }
 
   const ICON = {
     app: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
@@ -83,7 +144,8 @@
   /* =========================================================
      ABRIR ENLACES (app primero en móvil)
      ========================================================= */
-  function openInApp(url) {
+  function openInApp(rawUrl) {
+    const url = safeUrl(rawUrl);
     if (!url) return;
     if (IS_ANDROID && !IN_APP_BROWSER) {
       try {
@@ -296,5 +358,6 @@
   }
   const navOffset = () => { const nav = $('.topnav'); return (nav ? nav.getBoundingClientRect().bottom : 0) + 14; };
 
+  Object.assign(E, { safeUrl, whenSeen });
   Object.assign(E, { CFG, LINKS, $, $$, esc, IS_ANDROID, IS_IOS, IS_MOBILE, IN_APP_BROWSER, mq, REDUCED, SMALL, safe, ICON, toast, copyText, showManualCopy, openInApp, qrMarkup, loadQR, actionsMarkup, bindActions, expanders, makeExpander, idle, prebuildPanels, pulseBlock, flash, glideTo, navOffset });
 })();

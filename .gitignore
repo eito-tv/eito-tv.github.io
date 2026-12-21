@@ -1,0 +1,3 @@
+# Archivos que genera Python al ejecutar los scripts (no se suben)
+__pycache__/
+*.pyc

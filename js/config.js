@@ -69,7 +69,7 @@
         stat: { value: 2370, label: 'seguidores', icon: 'person', live: 'instagram.followers' },   // a mano (9-dic-2026)
         copy: [{ label: 'Copiar usuario', value: '@edwin_eito', msg: 'Usuario de Instagram copiado' }] },
       { id: 'github', name: 'GitHub', user: 'eito-tv', icon: 'github.svg', urlKey: 'github',
-        stat: { value: '12', label: 'estrellas', icon: 'star', live: 'github.stars' },   // a mano = stats.json del 11-dic-2026
+        stat: { value: 17, label: 'estrellas', icon: 'star', live: 'github.stars' },   // a mano = stats.json del 21-dic-2026
         copy: [{ label: 'Copiar usuario', value: 'eito-tv', msg: 'Usuario de GitHub copiado' }] },
       { id: 'steam', name: 'Steam', user: 'E I T O TT', icon: 'steam.svg', steamClient: true,
         stat: { value: '8', label: 'premios de la comunidad', icon: 'award' },
@@ -79,7 +79,7 @@
         stat: { value: '50', label: 'seguidores', icon: 'person', live: 'twitch.followers' },
         copy: [{ label: 'Copiar canal', value: 'eito_ttv', msg: 'Canal de Twitch copiado' }] },
       { id: 'youtube', name: 'YouTube', user: '@eito_ttv', icon: 'youtube.svg', app: true,
-        stat: { value: '367', label: 'suscriptores', icon: 'person', live: 'youtube.subscribers' },   // a mano = stats.json del 11-dic-2026
+        stat: { value: 3410, label: 'suscriptores', icon: 'person', live: 'youtube.subscribers' },   // a mano = stats.json del 21-dic-2026
         copy: [{ label: 'Copiar identificador', value: '@eito_ttv', msg: 'Identificador de YouTube copiado' }] },
       { id: 'xbox', name: 'Xbox', user: 'Eito TTV', icon: 'xbox.svg',
         stat: { value: '1,200', label: 'seguidores', icon: 'medal' },
@@ -249,6 +249,25 @@
        Ejemplo (bórrale las // para usarlo):
        // { title: 'Clutch en Versus', game: 'Left 4 Dead 2', thumb: 'assets/clips/clutch.webp', video: 'assets/clips/clutch.mp4' } */
     clips: [],
+
+    /* ---------- Mis proyectos (GitHub y más) ----------
+       Sección propia con tarjetas. Vacía = la sección y su botón en la barra no se muestran.
+       Cada proyecto:
+       · title / desc ... nombre y una frase corta.
+       · url ............ enlace principal (por ejemplo el repositorio en GitHub). Obligatorio.
+       · repo ........... 'usuario/repositorio' (opcional): muestra sus estrellas REALES de GitHub
+                          (las trae el workflow a stats.json; tarda hasta su siguiente ejecución).
+       · tags ........... etiquetas cortas, hasta 4 (p. ej. ['L4D2', 'CFG']).
+       · image .......... captura 16:9 (640x360 webp) en assets/proyectos/ (opcional; sin
+                          imagen se ve el símbolo de GitHub).
+       · color .......... color del borde y brillo (opcional, p. ej. '#d63a2f').
+       · action ......... texto del botón (por defecto "Ver en GitHub" o "Abrir").
+       · links .......... botones extra: [{ label: 'Descargar', url: '...' }, { label: 'Video', url: '...' }]
+       Ejemplo (bórrale las // para usarlo):
+       // { title: 'Autoexec sencillo', desc: 'Mi autoexec de L4D2 listo para copiar.', url: 'https://github.com/eito-tv/Autoexec-sencillon',
+       //   repo: 'eito-tv/Autoexec-sencillon', tags: ['L4D2', 'CFG'], color: '#d63a2f' } */
+    projects: [],
+    projectsInNav: true,   // con proyectos, aparece "Proyectos" en la barra (false = no)
 
     /* ---------- Animaciones ---------- */
     effects: {
