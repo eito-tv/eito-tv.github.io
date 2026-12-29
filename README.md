@@ -37,7 +37,7 @@
 | 💬 **Discord en vivo** | Miembros y gente en línea del servidor, leídos de la API pública de Discord. |
 | 📱 **Redes** | TikTok, Instagram, GitHub, Steam, Twitch, YouTube, Xbox y más, con QR y botón para abrir en la app. |
 | 📈 **Cifras en vivo** | Seguidores y likes reales de TikTok, YouTube, Instagram, Twitch y GitHub, actualizados cada 15 minutos. |
-| 🧟 **Recursos de L4D2** | Mis configs, como el [Autoexec sencillo](https://github.com/eito-tv/Autoexec-sencillon). |
+| 🧟 **Recursos de L4D2** | [EITOX](https://eito-tv.github.io/eitox/), mi launcher de mods con su propia página, y mi [Autoexec sencillo](https://github.com/eito-tv/Autoexec-sencillon). |
 | 🎮 **Mis juegos** | Fichas de cada juego con mi perfil o mi nombre para copiar. |
 
 ## ✦ Cómo está hecha

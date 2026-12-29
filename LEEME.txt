@@ -1,4 +1,4 @@
-E I T O · PÁGINA PERSONAL (versión 20)
+E I T O · PÁGINA PERSONAL (versión 21)
 ======================================
 
 ARCHIVOS
@@ -54,6 +54,10 @@ CAMBIOS FRECUENTES (todo en js/config.js)
 - Clips ................ sección clips. Vacía = la sección no se muestra. Ejemplo en config.js.
 - Recursos de L4D2 ..... sección resources. Solo se ven los que tienen archivo (file) o
                          enlace (url): nada de "Próximamente". El Autoexec enlaza a su repo.
+                         EITOX abre su propia página (carpeta eitox/): los textos están en
+                         eitox/index.html y la versión, el tamaño y la descarga se leen solos
+                         de GitHub. Los dibujos y fondos salen de la aplicación con las recetas
+                         de scripts/eitox/ (la primera línea de cada una dice cómo).
                          Para un archivo propio: cópialo a assets/recursos/l4d2/ y pon su ruta
                          en file. Lo mismo con guides (guías de PC): sin url no se muestran.
 - Contadores Discord ... effects.counterSeconds (1.6 s). Cuentan una vez por visita.

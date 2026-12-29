@@ -685,3 +685,12 @@ a.sc-head{color:inherit;text-decoration:none}
 .pj-stars .sc-sym{width:14px;height:14px;color:#ffd84a;opacity:1}
 .pj-body .acts{margin-top:auto;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .pj-body .act{--c:inherit}
+
+/* ---------- v21: EITOX en Recursos (lleva a su propia página, eitox/) ---------- */
+.res-cover{display:none}
+.resource-grid.few .res-cover{display:block;flex:1 0 100%;width:100%;height:112px;object-fit:cover;object-position:50% 72%;border-radius:8px;image-rendering:pixelated}
+.res-tile.eitox{background:linear-gradient(160deg,rgba(0,229,255,.1),rgba(6,9,16,.9) 60%);border-color:rgba(0,229,255,.32)}
+.res-tile.eitox:hover{border-color:rgba(0,229,255,.8);box-shadow:0 0 16px rgba(0,229,255,.22)}
+.res-tile.eitox .res-icon{border-radius:6px;background:#05070d;border-color:#232d3f}
+.resource-grid.few .eitox .res-state{padding:9px 16px;border-radius:4px;color:#05070d;background:#e8edf5;border-color:#e8edf5;box-shadow:inset 0 -3px 0 #a1a8b4}
+.resource-grid.few .eitox:hover .res-state{background:#fff}

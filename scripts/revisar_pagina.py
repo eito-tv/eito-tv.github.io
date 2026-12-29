@@ -8,7 +8,7 @@ Abre la página en varios navegadores y tamaños y avisa de:
   · imágenes rotas, textos de menos de 12 px y saltos de diseño (CLS)
 
 Uso (desde la carpeta de la página):
-    python scripts/revisar_pagina.py                       revisa tu copia local
+    python scripts/revisar_pagina.py                       revisa tu copia local (la página y /eitox/)
     python scripts/revisar_pagina.py https://eito-tv.github.io/   revisa la publicada
 
 Necesita Playwright (solo la primera vez):
@@ -17,6 +17,7 @@ Necesita Playwright (solo la primera vez):
 WebKit es el motor de Safari y de los navegadores de Instagram/TikTok en iPhone; si no está
 instalado, esos perfiles se saltan. Termina con código 1 si encontró errores.
 """
+import concurrent.futures
 import functools
 import http.server
 import pathlib
@@ -72,10 +73,15 @@ class _Silencioso(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class _Servidor(socketserver.ThreadingTCPServer):
+    daemon_threads = True
+    request_queue_size = 128      # varios navegadores a la vez: con la cola normal (5) rechaza conexiones
+
+
 def servir():
     """Servidor local en un puerto libre (como GitHub Pages, sin compilar nada)."""
     handler = functools.partial(_Silencioso, directory=str(RAIZ))
-    srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), handler)
+    srv = _Servidor(('127.0.0.1', 0), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f'http://127.0.0.1:{srv.server_address[1]}/'
 
@@ -84,65 +90,77 @@ def main():
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, 'reconfigure'):
             s.reconfigure(encoding='utf-8', errors='replace')
-    url = sys.argv[1] if len(sys.argv) > 1 else servir()
-    print(f'Revisando {url}\n')
+    if len(sys.argv) > 1:
+        paginas = [sys.argv[1]]
+    else:
+        local = servir()
+        paginas = [local, local + 'eitox/']
     problemas = 0
-    with sync_playwright() as p:
-        for motor, nombre, opts in PERFILES:
-            try:
-                b = getattr(p, motor).launch()
-            except Exception:
-                print(f'· {nombre}: se salta ({motor} no está instalado: python -m playwright install {motor})')
-                continue
-            ctx = b.new_context(locale='es-MX', **opts)
-            pg = ctx.new_page()
-            pg.add_init_script(INIT)
-            if 'lento' in nombre:
-                # Como un celular modesto o el navegador de una app: así se ven los saltos de diseño.
-                cdp = ctx.new_cdp_session(pg)
-                cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-                cdp.send('Network.enable')
-                cdp.send('Network.emulateNetworkConditions', {'offline': False, 'latency': 150, 'downloadThroughput': 1.6e6 / 8, 'uploadThroughput': 750e3 / 8})
-            if motor == 'webkit' and url.startswith('http://'):
-                # Safari pasa http://127.0.0.1 a https por "upgrade-insecure-requests": solo en la prueba local se quita.
-                inicio = url.rstrip('/')
-                pg.route(lambda u: u.split('?')[0].rstrip('/') in (inicio, inicio + '/index.html'),
-                         lambda r: r.fulfill(response=(f := r.fetch()), body=f.text().replace('; upgrade-insecure-requests', '')))
-            errores = []
-            pg.on('pageerror', lambda e: errores.append(f'JS: {e}'))
-            # Fallos de Discord o de stats.json (servicios externos) no cuentan: la página ya tiene respaldo.
-            externo = lambda u: not u.startswith(url.split('/', 3)[0] + '//' + url.split('/', 3)[2])
-            pg.on('console', lambda m: errores.append(f'consola: {m.text[:160]}')
-                  if m.type == 'error' and not externo((m.location or {}).get('url') or url) else None)
-            pg.on('response', lambda r: errores.append(f'HTTP {r.status}: {r.url[-60:]}') if r.status >= 400 and not externo(r.url) else None)
-            pg.goto(url, wait_until='load', timeout=90000)
-            pg.wait_for_timeout(6000 if 'lento' in nombre else 3000)
-            # Como una persona: baja de golpe hasta el final y luego sube despacio. Al terminar, nada
-            # debe quedarse invisible (tarjetas que aparecen al llegar, cifras que cuentan, etc.).
-            alto = pg.evaluate('document.documentElement.scrollHeight')
-            pg.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
-            pg.wait_for_timeout(600)
-            paso = int(pg.evaluate('innerHeight') * 0.5)
-            for y in range(alto, -paso, -paso):
-                pg.evaluate(f'window.scrollTo(0,{max(0, y)})')
-                pg.wait_for_timeout(120)
-            pg.wait_for_timeout(1800)
-            r = pg.evaluate(REVISAR)
-            ctx.close()
-            b.close()
-            lista = errores + [f'CSP: {x}' for x in r['csp']]
-            if r['desborde']: lista.append(f"se sale por los lados ({r['desborde']})")
-            if r['ocultos']: lista.append(f"se quedan invisibles: {', '.join(r['ocultos'][:5])}")
-            if r['rotas']: lista.append(f"imágenes rotas: {', '.join(r['rotas'][:5])}")
-            avisos = []
-            if r['chicos']: avisos.append(f"textos < 12 px: {', '.join(r['chicos'][:5])}")
-            if r['cls'] >= 0.1: avisos.append(f"salto de diseño alto (CLS {r['cls']})")
-            problemas += len(lista)
-            print(f"{'✗' if lista else '✓'} {nombre}  (CLS {r['cls']})")
-            for x in lista: print('    ✗', x)
-            for x in avisos: print('    ·', x)
+    with concurrent.futures.ThreadPoolExecutor(4) as equipo:      # cuatro navegadores a la vez
+        tareas = {u: [equipo.submit(revisar, u, *perfil) for perfil in PERFILES] for u in paginas}
+        for u, lista in tareas.items():
+            print(f'\n{u}')
+            for t in lista:
+                n, sale = t.result()
+                problemas += n
+                print('\n'.join(sale), flush=True)
     print('\nSin errores.' if not problemas else f'\n{problemas} problema(s). Revísalos antes de publicar.')
     return 1 if problemas else 0
+
+
+def revisar(url, motor, nombre, opts):
+    with sync_playwright() as p:
+        try:
+            b = getattr(p, motor).launch()
+        except Exception:
+            return 0, [f'· {nombre}: se salta ({motor} no está instalado: python -m playwright install {motor})']
+        ctx = b.new_context(locale='es-MX', **opts)
+        pg = ctx.new_page()
+        pg.add_init_script(INIT)
+        if 'lento' in nombre:
+            # Como un celular modesto o el navegador de una app: así se ven los saltos de diseño.
+            cdp = ctx.new_cdp_session(pg)
+            cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+            cdp.send('Network.enable')
+            cdp.send('Network.emulateNetworkConditions', {'offline': False, 'latency': 150, 'downloadThroughput': 1.6e6 / 8, 'uploadThroughput': 750e3 / 8})
+        if motor == 'webkit' and url.startswith('http://'):
+            # Safari pasa http://127.0.0.1 a https por "upgrade-insecure-requests": solo en la prueba local se quita.
+            inicio = url.rstrip('/')
+            pg.route(lambda u: u.split('?')[0].rstrip('/') in (inicio, inicio + '/index.html'),
+                     lambda r: r.fulfill(response=(f := r.fetch()), body=f.text().replace('; upgrade-insecure-requests', '')))
+        errores = []
+        pg.on('pageerror', lambda e: errores.append(f'JS: {e}'))
+        # Fallos de Discord o de stats.json (servicios externos) no cuentan: la página ya tiene respaldo.
+        externo = lambda u: not u.startswith(url.split('/', 3)[0] + '//' + url.split('/', 3)[2])
+        pg.on('console', lambda m: errores.append(f'consola: {m.text[:160]}')
+              if m.type == 'error' and not externo((m.location or {}).get('url') or url) else None)
+        pg.on('response', lambda r: errores.append(f'HTTP {r.status}: {r.url[-60:]}') if r.status >= 400 and not externo(r.url) else None)
+        pg.goto(url, wait_until='load', timeout=90000)
+        pg.wait_for_timeout(6000 if 'lento' in nombre else 3000)
+        # Como una persona: baja de golpe hasta el final y luego sube despacio. Al terminar, nada
+        # debe quedarse invisible (tarjetas que aparecen al llegar, cifras que cuentan, etc.).
+        alto = pg.evaluate('document.documentElement.scrollHeight')
+        pg.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+        pg.wait_for_timeout(600)
+        paso = int(pg.evaluate('innerHeight') * 0.5)
+        for y in range(alto, -paso, -paso):
+            pg.evaluate(f'window.scrollTo(0,{max(0, y)})')
+            pg.wait_for_timeout(120)
+        pg.wait_for_timeout(1800)
+        r = pg.evaluate(REVISAR)
+        ctx.close()
+        b.close()
+        lista = errores + [f'CSP: {x}' for x in r['csp']]
+        if r['desborde']: lista.append(f"se sale por los lados ({r['desborde']})")
+        if r['ocultos']: lista.append(f"se quedan invisibles: {', '.join(r['ocultos'][:5])}")
+        if r['rotas']: lista.append(f"imágenes rotas: {', '.join(r['rotas'][:5])}")
+        avisos = []
+        if r['chicos']: avisos.append(f"textos < 12 px: {', '.join(r['chicos'][:5])}")
+        if r['cls'] >= 0.1: avisos.append(f"salto de diseño alto (CLS {r['cls']})")
+        sale = []
+        sale.append(f"{'✗' if lista else '✓'} {nombre}  (CLS {r['cls']})")
+        sale += [f'    ✗ {x}' for x in lista] + [f'    · {x}' for x in avisos]
+        return len(lista), sale
 
 
 if __name__ == '__main__':

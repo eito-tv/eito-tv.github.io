@@ -312,6 +312,7 @@
     } catch (_) { return false; }
   }
   const RES_ICON = {
+    eitox: '<g stroke="none" shape-rendering="crispEdges"><path fill="#fb923c" d="M2 2h4v4H2zM2 18h4v4H2z"/><path fill="#ffc83d" d="M6 6h4v4H6zM6 14h4v4H6z"/><path fill="#3ddc84" d="M10 10h4v4h-4z"/><path fill="#00e5ff" d="M14 6h4v4h-4zM14 14h4v4h-4z"/><path fill="#60a5fa" d="M18 2h4v4h-4zM18 18h4v4h-4z"/></g>',
     cfg: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15h6M9 18h4"/>',
     target: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     crate: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
@@ -325,7 +326,7 @@
   function renderResources() {
     const grid = $('#resourceGrid');
     if (!grid) return;
-    const list = (CFG.resources || []).map(r => r && Object.assign({}, r, { url: safeUrl(r.url), file: safeUrl(r.file) })).filter(r => r && (r.file || r.url));
+    const list = (CFG.resources || []).map(r => r && Object.assign({}, r, { url: safeUrl(r.url), file: safeUrl(r.file), cover: safeUrl(r.cover) })).filter(r => r && (r.file || r.url));
     const guideList = (CFG.guides || []).map(g => g && Object.assign({}, g, { url: safeUrl(g.url) })).filter(g => g && g.url);
     const card = $('#recursos');
     if (!list.length && !guideList.length) {
@@ -335,11 +336,12 @@
     }
     grid.classList.toggle('few', list.length > 0 && list.length <= 2);
     grid.innerHTML = list.map((r, i) => `
-      <div class="res-tile${r.id === 'autoexec' ? ' featured' : ''}" data-i="${i}" title="${esc(r.title)} · ${esc(r.desc || '')}">
+      <div class="res-tile${r.id === 'autoexec' ? ' featured' : ''}${r.id === 'eitox' ? ' eitox' : ''}" data-i="${i}" title="${esc(r.title)} · ${esc(r.desc || '')}">
+        ${r.cover ? `<img class="res-cover" src="${esc(r.cover)}" alt="" width="480" height="270" loading="lazy" decoding="async">` : ''}
         <span class="res-icon">${resIcon(r.icon)}</span>
         <span class="res-text"><b>${esc(r.short || r.title)}</b>${r.desc ? `<span class="res-desc">${esc(r.desc)}</span>` : ''}</span>
         <span class="res-state">${r.file ? 'Comprobando…' : esc(r.action || 'Abrir')}</span>
-        ${r.url ? `<a class="res-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(r.action || 'Abrir')}: ${esc(r.title)}"></a>`
+        ${r.url ? `<a class="res-link" href="${esc(r.url)}"${/^https?:/i.test(r.url) ? ' target="_blank" rel="noopener noreferrer"' : ''} aria-label="${esc(r.action || 'Abrir')}: ${esc(r.title)}"></a>`
           : `<span class="res-link" aria-hidden="true"></span>`}
       </div>`).join('');
     list.forEach(async (r, i) => {

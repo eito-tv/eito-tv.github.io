@@ -202,10 +202,13 @@
 
     /* ---------- Recursos de Left 4 Dead 2 ----------
        file: archivo dentro del proyecto (botón Descargar, solo si existe).
-       url: enlace externo (botón con el texto de "action", o "Abrir").
+       url: enlace externo (botón con el texto de "action", o "Abrir"). Una carpeta de esta página
+            ("eitox/") se abre en la misma pestaña.
+       cover: imagen de portada, solo en las tarjetas anchas.
        Ambos vacíos = el recurso NO se muestra (así la página no se llena de "Próximamente").
        Con 1 o 2 recursos se ven como tarjetas anchas con su descripción; con 3 o más, en cuadrícula. */
     resources: [
+      { id: 'eitox', title: 'EITOX: mi launcher', short: 'EITOX, mi launcher', desc: 'Pon mods, sprays, mira, contornos y menú propio sin tocar ni un archivo. Gratis y con el código a la vista.', file: '', url: 'eitox/', action: 'Ver launcher', tag: 'APP', icon: 'eitox', cover: 'eitox/img/fondos/no_mercy.webp' },
       { id: 'autoexec', title: 'Autoexec sencillo', short: 'Autoexec sencillo', desc: 'Mi autoexec de L4D2 listo para copiar: null movement, red y LERP, FOV, viewmodel y glows.', file: '', url: 'https://github.com/eito-tv/Autoexec-sencillon', action: 'Ver en GitHub', tag: 'CFG', icon: 'cfg' },
       { title: 'Configuraciones competitivas', short: 'Competitivo', desc: 'Ajustes para versus y partidas competitivas.', file: '', url: '', tag: 'VERSUS', icon: 'target' },
       { title: 'Packs de mods', short: 'Mods', desc: 'Mods que uso y recomiendo.', file: '', url: '', tag: 'MODS', icon: 'crate' },

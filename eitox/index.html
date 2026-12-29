@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src https://api.github.com; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#05070d">
+  <title>EITOX: mods, sprays y mira para Left 4 Dead 2, gratis</title>
+  <meta name="description" content="Pon mods, sprays, mira, contornos y menú propio en Left 4 Dead 2 sin tocar ni un archivo. Gratis, en español y con el código a la vista. Para Windows 10 y 11.">
+  <meta name="author" content="EITO">
+  <link rel="canonical" href="https://eito-tv.github.io/eitox/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EITO">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:url" content="https://eito-tv.github.io/eitox/">
+  <meta property="og:title" content="EITOX: mods, sprays y mira para Left 4 Dead 2">
+  <meta property="og:description" content="Sin tocar ni un archivo a mano. Gratis, en español y con el código a la vista.">
+  <meta property="og:image" content="https://eito-tv.github.io/eitox/img/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="EITOX: mods, sprays y mira para Left 4 Dead 2, con el hospital de No Mercy en pixel art">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/webp" href="img/eito.webp">
+  <link rel="preload" href="fuentes/silkscreen.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="arranque.js?v=1"></script>
+  <link rel="stylesheet" href="eitox.css?v=1">
+  <script src="eitox.js?v=1" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "EITOX",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "inLanguage": "es",
+    "url": "https://eito-tv.github.io/eitox/",
+    "downloadUrl": "https://github.com/eito-tv/EITOX/releases/latest",
+    "image": "https://eito-tv.github.io/eitox/img/compartir.jpg",
+    "description": "Gestor de mods, sprays, mira, contornos y menú para Left 4 Dead 2.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "EITO", "url": "https://eito-tv.github.io/" }
+  }
+  </script>
+</head>
+<body data-lugar="no_mercy">
+  <a class="salto" href="#contenido">Ir al contenido</a>
+
+  <!-- Dibujos pequeños de los botones, en cuadrícula de píxeles -->
+  <svg class="moldes" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 9 9"><path d="M1 0h2v1h2v1h1v1h2v3H6v1H5v1H3v1H1z"/></symbol>
+    <symbol id="i-baja" viewBox="0 0 9 9"><path d="M3 0h3v3h2v1H7v1H6v1H3V5H2V4H1V3h2zM0 7h9v2H0z"/></symbol>
+    <symbol id="i-bien" viewBox="0 0 9 9"><path d="M7 1h2v2H8v1H7v1H6v1H5v1H4v1H3V7H2V6H1V5H0V3h2v1h1v1h1V4h1V3h1V2h1z"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 9 9"><path d="M3 0h3v3h3v3H6v3H3V6H0V3h3z"/></symbol>
+    <symbol id="i-aviso" viewBox="0 0 9 9"><path fill-rule="evenodd" d="M4 0h1v1h1v2h1v2h1v2h1v2H0V7h1V5h1V3h1V1h1zm0 3v3h1V3zm0 4v1h1V7z"/></symbol>
+    <symbol id="i-candado" viewBox="0 0 9 9"><path fill-rule="evenodd" d="M3 0h3v1h1v3h1v5H1V4h1V1h1zm0 2v2h3V2zm1 4v2h1V6z"/></symbol>
+    <symbol id="i-ver" viewBox="0 0 9 9"><path d="M0 0h4v2H2v2H0zM5 0h4v4H7V2H5zM0 5h2v2h2v2H0zM7 5h2v4H5V7h2z"/></symbol>
+    <symbol id="i-izq" viewBox="0 0 9 9"><path d="M5 0h2v2H6v1H5v1H4v1h1v1h1v1h1v2H5V8H4V7H3V6H2V3h1V2h1V1h1z"/></symbol>
+    <symbol id="i-der" viewBox="0 0 9 9"><path d="M2 0h2v1h1v1h1v1h1v3H6v1H5v1H4v1H2V7h1V6h1V5h1V4H4V3H3V2H2z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 9 9"><path d="M0 0h9v2H0zM0 3.5h9v2H0zM0 7h9v2H0z"/></symbol>
+    <symbol id="i-cierra" viewBox="0 0 9 9"><path d="M0 0h2v1h1v1h1v1h1V2h1V1h1V0h2v2H8v1H7v1H6v1h1v1h1v1h1v2H7V8H6V7H5V6H4v1H3v1H2v1H0V7h1V6h1V5h1V4H2V3H1V2H0z"/></symbol>
+    <symbol id="i-envia" viewBox="0 0 9 9"><path d="M5 0h4v4H8V3H7v1H6v1H5v1H4V5h1V4h1V3h1V2H6V1H5zM0 2h4v1H1v5h5V5h1v4H0z"/></symbol>
+    <symbol id="logo" viewBox="0 0 29 5"><path fill="#f4f7fd" d="M0 0h4v1H1v1h3v1H1v1h3v1H0zM6 0h1v5H6zM9 0h5v1h-2v4h-1V1H9zM17 0h3v1h-3zM16 1h1v3h-1zM20 1h1v3h-1zM17 4h3v1h-3z"/><path fill="#fb923c" d="M24 0h1v1h-1zM24 4h1v1h-1z"/><path fill="#ffc83d" d="M25 1h1v1h-1zM25 3h1v1h-1z"/><path fill="#3ddc84" d="M26 2h1v1h-1z"/><path fill="#00e5ff" d="M27 1h1v1h-1zM27 3h1v1h-1z"/><path fill="#60a5fa" d="M28 0h1v1h-1zM28 4h1v1h-1z"/></symbol>
+  </svg>
+
+  <!-- La puerta del refugio: la misma con la que se abre EITOX -->
+  <div class="puerta" id="puerta" aria-hidden="true">
+    <video muted playsinline preload="auto" poster="img/fondos/puerta.webp" width="960" height="540"></video>
+    <span>Toca para entrar</span>
+  </div>
+
+  <header class="barra">
+    <a class="barra-logo" href="#inicio" aria-label="EITOX, ir al inicio"><img src="img/eito.webp" width="36" height="36" alt=""><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></a>
+    <button class="b cuadro" id="abreMenu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir el menú"><svg class="i"><use href="#i-menu"/></svg></button>
+  </header>
+
+  <aside class="menu" id="menu" aria-label="Menú de EITOX">
+    <div class="pared" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <a class="menu-logo" href="#inicio" aria-label="EITOX, ir al inicio"><img src="img/eito.webp" width="42" height="42" alt=""><svg class="logo" aria-hidden="true"><use href="#logo"/></svg></a>
+    <nav aria-label="Secciones">
+      <a href="#inicio" aria-current="true"><i class="ic ic-inicio"></i>Inicio</a>
+      <a href="#mods"><i class="ic ic-mods"></i>Mis mods</a>
+      <a href="#sprays"><i class="ic ic-sprays"></i>Sprays</a>
+      <a href="#personalizar"><i class="ic ic-personalizar"></i>Personalizar</a>
+      <a href="#menu-del-juego"><i class="ic ic-fondos"></i>Menú del juego</a>
+      <a href="#reparar"><i class="ic ic-reparar"></i>Reparar</a>
+      <a href="#seguridad"><i class="ic ic-carpetas"></i>Seguridad</a>
+      <a href="#eito"><i class="ic ic-estrella"></i>Quién la hizo</a>
+      <a href="#instalar"><i class="ic ic-paquetes"></i>Instalar</a>
+      <a href="#preguntas"><i class="ic ic-opinar"></i>Preguntas</a>
+    </nav>
+    <div class="equipo">
+      <p><b><span class="luz"></span>Lista para descargar</b><small data-ficha>Gratis • Windows 10 y 11</small></p>
+      <a class="rgb descarga" href="https://github.com/eito-tv/EITOX/releases/latest"><span><svg class="i"><use href="#i-baja"/></svg><em>Descargar</em></span></a>
+      <button class="palanca" id="animar" type="button" role="switch" aria-checked="true">Animaciones<i></i></button>
+    </div>
+    <div class="redes">
+      <a href="../" title="La página de EITO"><img src="img/eito.webp" width="22" height="22" alt="La página de EITO"></a>
+      <a href="https://github.com/eito-tv/EITOX" target="_blank" rel="noopener noreferrer" title="GitHub"><img src="../assets/github.svg" width="20" height="20" alt="GitHub"></a>
+      <a href="https://discord.gg/ReUtMYvgrx" target="_blank" rel="noopener noreferrer" title="Discord"><img src="../assets/discord.svg" width="20" height="20" alt="Discord"></a>
+      <a href="https://www.youtube.com/@eito_ttv" target="_blank" rel="noopener noreferrer" title="YouTube"><img src="../assets/youtube.svg" width="20" height="20" alt="YouTube"></a>
+    </div>
+  </aside>
+  <div class="velo" id="velo"></div>
+
+  <main id="contenido">
+
+    <!-- ===== Inicio ===== -->
+    <section class="escena" id="inicio" aria-labelledby="titulo">
+      <div class="lugar" aria-hidden="true">
+        <img id="fijo" src="img/fondos/no_mercy.webp" width="480" height="270" alt="" fetchpriority="high">
+        <video id="vivo" muted loop playsinline preload="none" width="960" height="540"></video>
+      </div>
+
+      <div class="escena-alto">
+        <div class="cartel">
+          <h1 id="titulo">Tus mods de <span class="junto">Left 4 Dead 2,</span> sin tocar ni un archivo</h1>
+          <p>EITOX pone mods, sprays, mira, contornos y menú propio por ti. Eliges, guardas y juegas. Gratis y en español.</p>
+          <div class="botones">
+            <a class="rgb grande descarga" href="https://github.com/eito-tv/EITOX/releases/latest"><span><svg class="i"><use href="#i-baja"/></svg><em>Descargar</em></span></a>
+            <a class="b" href="#mods">Ver qué hace</a>
+          </div>
+          <p class="nota" data-nota>Para Windows 10 y 11. Necesitas Left 4 Dead 2 en Steam.</p>
+        </div>
+        <div class="cambia" role="group" aria-label="Fondo de Inicio">
+          <button type="button" id="antes" aria-label="Fondo anterior"><svg class="i"><use href="#i-izq"/></svg></button>
+          <span aria-live="polite"><b id="lugar">No Mercy</b><small id="ritmo">Cambia cada 30 s</small></span>
+          <button type="button" id="despues" aria-label="Fondo siguiente"><svg class="i"><use href="#i-der"/></svg></button>
+        </div>
+      </div>
+
+      <ul class="objetos">
+        <li><a href="#mods"><i class="ob ob-municion"></i><span><b>Mods</b><small>Elige y juega</small><u>Probar</u></span></a></li>
+        <li><a href="#sprays"><i class="ob ob-spray"></i><span><b>Spray</b><small>Tu imagen en la pared</small><u>Probar</u></span></a></li>
+        <li><a href="#personalizar"><i class="ob ob-diana"></i><span><b>Mira</b><small>A tu gusto</small><u>Probar</u></span></a></li>
+        <li><a href="#personalizar" data-tema="frases"><i class="ob ob-libreta"></i><span><b>Frases</b><small>Avisa con una tecla</small><u>Probar</u></span></a></li>
+        <li><a href="#menu-del-juego"><i class="ob ob-tele"></i><span><b>Menú del juego</b><small>Tu fondo y tu canción</small><u>Ver</u></span></a></li>
+      </ul>
+    </section>
+
+    <!-- ===== Mis mods ===== -->
+    <section class="hoja" id="mods" aria-labelledby="t-mods">
+      <div class="cab cab-mods"><h2 id="t-mods">Mis mods</h2><p>Marcas los que quieres y EITOX hace lo difícil.</p></div>
+      <ol class="pasos">
+        <li><b>Añádelos</b>Desde el Workshop de Steam, o arrastra un archivo .vpk o .zip que ya tengas.</li>
+        <li><b>Márcalos</b>EITOX te dice cuáles sirven en Versus y cuáles chocan entre sí.</li>
+        <li><b>Juega</b>Pulsas «Poner en el juego» y listo. No necesitas las Authoring Tools.</li>
+      </ol>
+      <div class="panel prueba">
+        <div class="prueba-cab"><h3>Pruébalo aquí</h3><p>Es una muestra con mods inventados. No instala nada.</p></div>
+        <ul class="mods" id="mods-lista">
+          <li><button type="button" class="mod" data-mb="12" data-choca="escopeta" aria-pressed="false"><span class="foto"><i class="ob ob-arma"></i></span><b>Escopeta dorada</b><small>Armas</small><span class="fila"><small>12 MB</small><em>Marcar</em></span></button></li>
+          <li><button type="button" class="mod" data-mb="9" data-choca="escopeta" aria-pressed="false"><span class="foto"><i class="ob ob-arma madera"></i></span><b>Escopeta de madera</b><small>Armas</small><span class="fila"><small>9 MB</small><em>Marcar</em></span></button></li>
+          <li><button type="button" class="mod" data-mb="3" aria-pressed="false"><span class="foto"><i class="ob ob-botiquin"></i></span><b>Botiquín brillante</b><small>Objetos</small><span class="fila"><small>3 MB</small><em>Marcar</em></span></button></li>
+          <li><button type="button" class="mod" data-mb="5" aria-pressed="false"><span class="foto"><i class="ob ob-molotov"></i></span><b>Molotov de neón</b><small>Efectos</small><span class="fila"><small>5 MB</small><em>Marcar</em></span></button></li>
+          <li><button type="button" class="mod" data-mb="1" aria-pressed="false"><span class="foto"><i class="ob ob-pastillas"></i></span><b>Pastillas con eco</b><small>Sonidos</small><span class="fila"><small>1 MB</small><em>Marcar</em></span></button></li>
+          <li><button type="button" class="mod" disabled><span class="foto"><i class="ob ob-caja"></i></span><b>Campaña de la isla</b><small class="solo">Solo campaña</small><span class="fila"><small>240 MB</small><em><svg class="i"><use href="#i-candado"/></svg>Bloqueado</em></span></button></li>
+        </ul>
+        <div class="obra">
+          <p id="mods-cuenta" role="status"><b>Ninguno marcado</b><small>Toca los que quieras llevar.</small></p>
+          <div class="tramos" id="mods-tramos" aria-hidden="true"></div>
+          <button class="b si" id="mods-poner" type="button" disabled>Poner en el juego</button>
+        </div>
+      </div>
+      <div class="remate">
+        <p>¿Tienes varios estilos? Guárdalos como <b>paquetes</b> y cambia de uno a otro con un clic.</p>
+        <button class="b" type="button" data-captura="mis-mods" data-pie="Mis mods, en EITOX"><svg class="i"><use href="#i-ver"/></svg>Ver la pantalla real</button>
+        <button class="b" type="button" data-captura="paquetes" data-pie="Un paquete por dentro"><svg class="i"><use href="#i-ver"/></svg>Ver un paquete</button>
+      </div>
+    </section>
+
+    <!-- ===== Sprays ===== -->
+    <section class="hoja" id="sprays" aria-labelledby="t-sprays">
+      <div class="cab cab-sprays"><h2 id="t-sprays">Sprays</h2><p>Pinta tu imagen en las paredes del juego con la T.</p></div>
+      <div class="dos">
+        <div class="panel muro" id="muro">
+          <canvas id="pared" width="960" height="540" role="img" aria-label="Una pared de ladrillo con tu spray pintado"></canvas>
+          <span class="etiqueta">Así se verá</span>
+          <i class="ob ob-spray-accion" id="lata" aria-hidden="true"></i>
+        </div>
+        <div class="panel lado">
+          <h3>Pon tu imagen</h3>
+          <p>Elige una foto; en la computadora también puedes arrastrarla. Se queda en tu navegador: no se envía a ningún sitio.</p>
+          <label class="b si"><svg class="i"><use href="#i-mas"/></svg>Elegir imagen<input id="mi-imagen" type="file" accept="image/*"></label>
+          <div class="ejemplos" role="group" aria-label="O prueba con una de estas">
+            <button type="button" class="b" data-spray="eito" aria-pressed="true">Eito</button>
+            <button type="button" class="b" data-spray="botiquin" aria-pressed="false">Botiquín</button>
+            <button type="button" class="b" data-spray="molotov" aria-pressed="false">Molotov</button>
+          </div>
+          <ul class="lista">
+            <li>Le quita el fondo a tu foto si quieres.</li>
+            <li>También sirve con un GIF o un video corto.</li>
+            <li>Ajusta el tamaño solo, para que el juego lo acepte.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="remate">
+        <p>«Guardar y usar» lo deja listo para tu próxima partida.</p>
+        <button class="b" type="button" data-captura="sprays" data-pie="El creador de sprays, en EITOX"><svg class="i"><use href="#i-ver"/></svg>Ver la pantalla real</button>
+      </div>
+    </section>
+
+    <!-- ===== Personalizar ===== -->
+    <section class="hoja" id="personalizar" aria-labelledby="t-personalizar">
+      <div class="cab cab-personalizar"><h2 id="t-personalizar">Personalizar</h2><p>Elige un dibujo y mira cómo queda antes de guardar.</p></div>
+      <div class="taller">
+        <div class="temas" role="tablist" aria-label="Qué quieres probar">
+          <button type="button" role="tab" id="tab-mira" aria-controls="tema-mira" aria-selected="true"><i class="tm tm-mira"></i>Mira</button>
+          <button type="button" role="tab" id="tab-contornos" aria-controls="tema-contornos" aria-selected="false" tabindex="-1"><i class="tm tm-contornos"></i>Contornos</button>
+          <button type="button" role="tab" id="tab-frases" aria-controls="tema-frases" aria-selected="false" tabindex="-1"><i class="tm tm-frases"></i>Frases</button>
+        </div>
+        <div class="panel vista" id="vista" data-tema="mira">
+          <img src="img/fondos/dark_carnival.webp" width="480" height="270" alt="" loading="lazy">
+          <span class="etiqueta">Así se verá</span>
+          <div class="mira" id="mira" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <i class="ob ob-blanco" id="blanco" aria-hidden="true"></i>
+          <i class="ob ob-fusil" id="fusil" aria-hidden="true"></i>
+          <div class="figuras" id="figuras" aria-hidden="true"><i class="fg fg-coach"></i><i class="fg fg-ellis"></i><i class="fg fg-tank"></i><i class="fg fg-witch"></i><i class="fg fg-item"></i></div>
+          <p class="chat" id="chat" role="status"></p>
+        </div>
+        <div class="panel mandos">
+          <div role="tabpanel" id="tema-mira" aria-labelledby="tab-mira">
+            <h3>¿De qué color la quieres?</h3>
+            <div class="colores" id="mira-color" role="group" aria-label="Color de la mira"></div>
+            <h3>¿Qué tan gruesa?</h3>
+            <div class="fichas" id="mira-grosor" role="group" aria-label="Grosor">
+              <button type="button" class="b" data-v="1" aria-pressed="false">Fina</button><button type="button" class="b" data-v="2" aria-pressed="true">Normal</button><button type="button" class="b" data-v="3" aria-pressed="false">Gruesa</button>
+            </div>
+            <label class="rango">Tamaño<input id="mira-tamano" type="range" min="6" max="26" value="14"></label>
+            <button class="b si" id="disparo" type="button">Probar un disparo</button>
+          </div>
+          <div role="tabpanel" id="tema-contornos" aria-labelledby="tab-contornos" hidden>
+            <h3>Elige un estilo</h3>
+            <div class="fichas" id="contorno-estilo" role="group" aria-label="Estilo de los contornos">
+              <button type="button" class="b" data-v="viene" aria-pressed="false">Como viene</button><button type="button" class="b" data-v="neon" aria-pressed="false">Neón</button><button type="button" class="b" data-v="contraste" aria-pressed="false">Alto contraste</button><button type="button" class="b" data-v="arcoiris" aria-pressed="true">Arcoíris</button>
+            </div>
+            <p>El color que rodea a tu equipo, a los infectados y a los objetos. En EITOX eliges cada uno por separado.</p>
+          </div>
+          <div role="tabpanel" id="tema-frases" aria-labelledby="tab-frases" hidden>
+            <h3>Toca una frase</h3>
+            <div class="fichas" id="frases" role="group" aria-label="Frases">
+              <button type="button" class="b">¡Cuidado, Witch!</button><button type="button" class="b">Necesito curarme</button><button type="button" class="b">¡Tank!</button><button type="button" class="b">¡Vienen por atrás!</button><button type="button" class="b">¡Gracias!</button>
+            </div>
+            <p>EITOX busca una tecla libre y tu equipo la lee al momento. También puedes escribir las tuyas.</p>
+          </div>
+        </div>
+      </div>
+      <div class="remate">
+        <p>También el ratón, el sonido, la fluidez y la conexión. Y si sabes de autoexec, lo editas completo.</p>
+        <button class="b" type="button" data-captura="mira" data-pie="Personalizar la mira, en EITOX"><svg class="i"><use href="#i-ver"/></svg>Ver la mira</button>
+        <button class="b" type="button" data-captura="contornos" data-pie="Personalizar los contornos, en EITOX"><svg class="i"><use href="#i-ver"/></svg>Ver los contornos</button>
+      </div>
+    </section>
+
+    <!-- ===== Menú del juego ===== -->
+    <section class="hoja" id="menu-del-juego" aria-labelledby="t-menu">
+      <div class="cab cab-fondos"><h2 id="t-menu">Menú del juego</h2><p>Haz tuyo todo lo que se ve y se oye en él.</p></div>
+      <div class="dos inversa">
+        <div class="panel lado">
+          <ul class="canales">
+            <li><i class="ic ic-fondos"></i><span><b>Tu fondo</b>Una imagen o un video detrás del menú.</span></li>
+            <li><i class="ic ic-abrir"></i><span><b>Tu imagen al abrir</b>La que sale mientras carga el juego.</span></li>
+            <li><i class="tm tm-sonido"></i><span><b>Tu canción y tus sonidos</b>En lugar de los del juego.</span></li>
+            <li><i class="ic ic-paquetes"></i><span><b>Tus íconos</b>Los cuadros de Campaña, Versus y los demás modos.</span></li>
+          </ul>
+          <p>Todo se puede devolver a como venía, uno por uno.</p>
+        </div>
+        <button class="panel foto-real" type="button" data-captura="menu-del-juego" data-pie="El menú del juego, en EITOX"><img src="img/capturas/menu-del-juego.webp" width="1264" height="761" alt="La pantalla «Menú del juego» de EITOX, en la parte de la canción" loading="lazy"></button>
+      </div>
+    </section>
+
+    <!-- ===== Reparar ===== -->
+    <section class="hoja" id="reparar" aria-labelledby="t-reparar">
+      <div class="cab cab-reparar"><h2 id="t-reparar">Reparar</h2><p>Si algo sale raro, se vuelve atrás.</p></div>
+      <div class="dos">
+        <div class="panel lado">
+          <h3>Volver a un momento</h3>
+          <p>EITOX guarda una copia de tu juego antes de cada cambio. Pruébalo:</p>
+          <ol class="tiempo" id="tiempo">
+            <li class="hoy"><span><b>Ahora</b>Tu juego, como está hoy</span></li>
+            <li><span><b>Hoy, 18:20</b>Antes de poner 12 mods</span><button type="button" class="b">Volver aquí</button></li>
+            <li><span><b>Ayer, 21:40</b>Antes de cambiar la mira</span><button type="button" class="b">Volver aquí</button></li>
+            <li><span><b>El primer día</b>Como estaba antes de EITOX</span><button type="button" class="b">Volver aquí</button></li>
+          </ol>
+          <p class="hecho" id="hecho" role="status"></p>
+        </div>
+        <div class="panel lado botiquin">
+          <i class="ob ob-botiquin doble" aria-hidden="true"></i>
+          <ul class="lista">
+            <li><b>Revisa tu juego</b> y te dice qué arreglar, sin tecnicismos.</li>
+            <li><b>¿Steam actualizó el juego</b> y tus mods dejaron de salir? Los recuperas con un clic.</li>
+            <li><b>Empezar de cero</b> deja Left 4 Dead 2 como estaba antes de EITOX. Tus mods no se borran.</li>
+          </ul>
+          <button class="b" type="button" data-captura="reparar" data-pie="Reparar, en EITOX"><svg class="i"><use href="#i-ver"/></svg>Ver la pantalla real</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Seguridad ===== -->
+    <section class="hoja" id="seguridad" aria-labelledby="t-seguridad">
+      <div class="cab cab-ajustes"><h2 id="t-seguridad">Seguridad</h2><p>No hace falta que me creas: puedes comprobarlo.</p></div>
+      <div class="dos parejo">
+        <div class="panel lado">
+          <h3>Lo que EITOX no hace</h3>
+          <ul class="lista">
+            <li><b>No te pide tu cuenta.</b> Ni usuario, ni contraseña, ni datos de Steam.</li>
+            <li><b>No manda datos tuyos.</b> Tus sprays y tus mods se trabajan en tu PC.</li>
+            <li><b>No instala nada escondido.</b> Ni anuncios, ni otros programas.</li>
+            <li><b>No toca el programa del juego</b> ni su memoria. Cambia sus archivos de mods, menú y configuración, y antes guarda una copia.</li>
+          </ul>
+          <h3>Con quién se conecta</h3>
+          <p>Con GitHub, para saber si hay una versión nueva y cuántas estrellas lleva. Con Steam, para leer el nombre y la foto de tus mods. Y si usas «Quitar fondo» o pones un video de fondo, descarga una herramienta la primera vez, con tu permiso.</p>
+        </div>
+        <div class="panel lado">
+          <h3>Cómo lo compruebas</h3>
+          <ul class="lista">
+            <li><b>El código está a la vista.</b> Todo, línea por línea, en GitHub.</li>
+            <li><b>Se descarga de GitHub,</b> no de esta página ni de un enlace raro.</li>
+            <li><b>Las actualizaciones van firmadas.</b> Si alguien cambia el archivo, EITOX lo rechaza.</li>
+            <li><b>El instalador tiene huella.</b> Si la tuya es igual a esta, es el original:</li>
+          </ul>
+          <p class="huella" id="huella">Está en <a href="https://github.com/eito-tv/EITOX/releases/latest" target="_blank" rel="noopener noreferrer">la página de la versión</a>, al final.</p>
+          <a class="b si" href="https://github.com/eito-tv/EITOX" target="_blank" rel="noopener noreferrer"><img src="../assets/github.svg" width="18" height="18" alt="">Ver el código</a>
+        </div>
+      </div>
+      <p class="ojo"><svg class="i"><use href="#i-aviso"/></svg><span><b>Dos cosas, con franqueza.</b> El instalador todavía no lleva un certificado de Windows, que es de pago, y por eso sale un aviso azul al abrirlo. Y dos opciones de EITOX, quitar el filtro naranja del infectado y el null movement, pueden no estar permitidas en algunos servidores o ligas: la aplicación te lo dice antes de usarlas.</span></p>
+    </section>
+
+    <!-- ===== Quién la hizo ===== -->
+    <section class="hoja" id="eito" aria-labelledby="t-eito">
+      <div class="cab cab-eito"><h2 id="t-eito">Quién la hizo</h2><p>Un jugador, para su comunidad.</p></div>
+      <div class="dos parejo">
+        <div class="panel lado carta">
+          <img src="img/eito.webp" width="96" height="96" alt="Logo de EITO" loading="lazy">
+          <div>
+            <p>Me gusta mucho Left 4 Dead 2. Quería un programa que juntara mods, sprays y configuración, y que cualquiera entendiera sin saber de archivos. No encontré uno así, y lo hice.</p>
+            <p>Es para mi comunidad. Ustedes me conocen, doy la cara con mi nombre y mis redes, y me importa que puedan confiar: EITOX no roba datos ni cuentas, y el código está a la vista para que lo revise quien quiera.</p>
+            <p>Es la que uso y la que prefiero. Pruébala y, si te sirve, deja una estrella en GitHub: es la mejor forma de darle mérito.</p>
+            <p class="firma">Eito</p>
+            <div class="botones">
+              <a class="b si" href="https://github.com/eito-tv/EITOX" target="_blank" rel="noopener noreferrer"><i class="ic ic-estrella"></i>Dejar una estrella</a>
+              <a class="b" href="../">Conocer mi página</a>
+            </div>
+          </div>
+        </div>
+        <div class="panel lado">
+          <h3>Equipo</h3>
+          <ul class="lista">
+            <li><b>Eito</b>, creador y autor original.</li>
+            <li><b><a href="https://github.com/JuanVelasco-tsx" target="_blank" rel="noopener noreferrer">Juan Velasco</a></b>, codesarrollador.</li>
+          </ul>
+          <h3>Con qué está hecha</h3>
+          <dl class="hecha">
+            <div><dt>La aplicación</dt><dd>C# y .NET 10, para Windows</dd></div>
+            <div><dt>Los dibujos</dt><dd>Pixel art propio, sin archivos del juego</dd></div>
+            <div><dt>La música</dt><dd>Sale de tu propio Left 4 Dead 2</dd></div>
+            <div><dt>El instalador</dt><dd>Inno Setup</dd></div>
+            <div><dt>La calidad</dt><dd>Más de 850 pruebas automáticas en cada cambio</dd></div>
+            <div><dt>Ayuda de IA</dt><dd>ChatGPT, Claude y DeepSeek, durante el desarrollo</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Instalar ===== -->
+    <section class="hoja" id="instalar" aria-labelledby="t-instalar">
+      <div class="cab cab-paquetes"><h2 id="t-instalar">Instalar</h2><p>Cuatro pasos, sin saber de computadoras.</p></div>
+      <ol class="guia">
+        <li class="panel">
+          <h3>Descárgala</h3>
+          <p>El archivo se llama <b>EITOX-Setup</b> y queda en tu carpeta Descargas.</p>
+          <a class="rgb grande descarga" href="https://github.com/eito-tv/EITOX/releases/latest"><span><svg class="i"><use href="#i-baja"/></svg><em>Descargar</em></span></a>
+          <p class="nota" data-ficha>Gratis • Windows 10 y 11</p>
+          <div class="archivo" aria-hidden="true"><img src="img/eito.webp" width="40" height="40" alt=""><span><b>EITOX-Setup.exe</b><small>Haz doble clic para abrirlo</small></span></div>
+        </li>
+        <li class="panel">
+          <h3>Pasa el aviso azul</h3>
+          <p>Es normal en programas nuevos. Pulsa «Más información» y luego «Ejecutar de todas formas». Practica aquí:</p>
+          <div class="azul" id="azul" role="group" aria-label="Imitación del aviso de Windows">
+            <b>Windows protegió su PC</b>
+            <p>SmartScreen de Microsoft Defender impidió el inicio de una aplicación desconocida.</p>
+            <button type="button" id="azul-mas">Más información</button>
+            <p id="azul-app" hidden>Aplicación: EITOX-Setup.exe<br>Editor: Editor desconocido</p>
+            <span><button type="button" id="azul-si" hidden>Ejecutar de todas formas</button><button type="button" id="azul-no">No ejecutar</button></span>
+          </div>
+          <p class="hecho" id="azul-dice" role="status"></p>
+        </li>
+        <li class="panel">
+          <h3>Pulsa «Instalar»</h3>
+          <p>Si te pregunta para quién es, elige «Solo para mí». No hace falta cambiar nada más.</p>
+          <img src="img/instalador.webp" width="900" height="540" alt="El instalador de EITOX: a la izquierda el botón Instalar y a la derecha la puerta del refugio" loading="lazy">
+        </li>
+        <li class="panel">
+          <h3>Abre la puerta</h3>
+          <p>EITOX encuentra tu Left 4 Dead 2 y te lleva de la mano con tus primeros mods.</p>
+          <img src="img/capturas/inicio.webp" width="960" height="578" alt="La pantalla de Inicio de EITOX con el fondo de No Mercy" loading="lazy">
+        </li>
+      </ol>
+      <p class="ojo tranquilo"><svg class="i"><use href="#i-bien"/></svg><span><b>Lo que necesitas:</b> una PC con Windows 10 (1809 o posterior) u 11 de 64 bits, y Left 4 Dead 2 en Steam. Nada más: no hay que instalar .NET ni las Authoring Tools.</span></p>
+    </section>
+
+    <!-- ===== Preguntas ===== -->
+    <section class="hoja" id="preguntas" aria-labelledby="t-preguntas">
+      <div class="cab cab-opinar"><h2 id="t-preguntas">Preguntas</h2><p>Lo que casi todos quieren saber.</p></div>
+      <div class="dudas">
+        <details class="panel"><summary>¿Es gratis de verdad?</summary><p>Sí. No hay versión de pago, ni anuncios, ni registro.</p></details>
+        <details class="panel"><summary>¿Me pueden banear por usarla?</summary><p>EITOX no es un truco: no toca el programa del juego ni su memoria. Aun así, cada servidor pone sus reglas y nadie puede prometer qué admite cada uno. Las dos opciones que algunos no permiten avisan antes de usarse.</p></details>
+        <details class="panel"><summary>¿Los mods sirven en Versus?</summary><p>Los que solo cambian cómo ves u oyes el juego, sí. EITOX te dice cuáles sirven y no deja poner los que solo funcionan en campaña. Los demás jugadores no los ven.</p></details>
+        <details class="panel"><summary>¿Y si Steam actualiza el juego?</summary><p>Si el juego deja de usar tus mods, EITOX te avisa en Inicio y los recuperas con un clic.</p></details>
+        <details class="panel"><summary>¿Se actualiza sola?</summary><p>Te avisa al abrirla y se actualiza con un botón. No instala nada sin tu permiso, y tus mods y ajustes se quedan.</p></details>
+        <details class="panel"><summary>¿Cómo la quito?</summary><p>En «Reparar», pulsa «Empezar de cero» y tu juego queda como estaba. Después desinstálala desde Windows, como cualquier programa: te pregunta si quieres conservar tus datos.</p></details>
+        <details class="panel"><summary>¿Funciona en Mac, Linux o celular?</summary><p>No. Solo en Windows 10 y 11 de 64 bits.</p></details>
+        <details class="panel"><summary>Algo falló o tengo una idea. ¿Dónde lo digo?</summary><p>En la aplicación, con el botón «Opinar», o en <a href="https://discord.gg/ReUtMYvgrx" target="_blank" rel="noopener noreferrer">mi Discord</a>.</p></details>
+      </div>
+    </section>
+
+    <!-- ===== Final ===== -->
+    <section class="final" aria-labelledby="t-final">
+      <img src="img/fondos/puerta.webp" width="480" height="270" alt="" loading="lazy">
+      <div>
+        <h2 id="t-final">Tu refugio te espera</h2>
+        <a class="rgb grande descarga" href="https://github.com/eito-tv/EITOX/releases/latest"><span><svg class="i"><use href="#i-baja"/></svg><em>Descargar</em></span></a>
+        <p class="nota" data-ficha>Gratis • Windows 10 y 11</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>EITOX es un proyecto independiente. No es un producto oficial de Valve ni de Turtle Rock Studios, y no está patrocinado ni aprobado por ellos. Left 4 Dead 2 y Steam son marcas de Valve Corporation.</p>
+      <p><a href="../">La página de EITO</a><a href="https://github.com/eito-tv/EITOX/releases" target="_blank" rel="noopener noreferrer">Todas las versiones</a><a href="https://github.com/eito-tv/EITOX/blob/main/LICENSE.txt" target="_blank" rel="noopener noreferrer">Licencia</a></p>
+    </footer>
+  </main>
+
+  <div class="fija" id="fija"><a class="rgb descarga" href="https://github.com/eito-tv/EITOX/releases/latest"><span><svg class="i"><use href="#i-baja"/></svg><em>Descargar</em></span></a></div>
+
+  <dialog id="captura" aria-label="Captura de EITOX">
+    <form method="dialog"><button class="b cuadro" aria-label="Cerrar"><svg class="i"><use href="#i-cierra"/></svg></button></form>
+    <img id="captura-img" width="1264" height="761" alt=""><p id="captura-pie"></p>
+  </dialog>
+  <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+</body>
+</html>
