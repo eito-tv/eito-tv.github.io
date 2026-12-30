@@ -269,7 +269,10 @@
        Ejemplo (bórrale las // para usarlo):
        // { title: 'Autoexec sencillo', desc: 'Mi autoexec de L4D2 listo para copiar.', url: 'https://github.com/eito-tv/Autoexec-sencillon',
        //   repo: 'eito-tv/Autoexec-sencillon', tags: ['L4D2', 'CFG'], color: '#d63a2f' } */
-    projects: [],
+    projects: [
+      { title: 'EITO RGB', desc: 'Mi programa gratis para el teclado Attack Shark R82 HE: luces, Rapid Trigger, teclas y macros, sin usar GearHub.', url: 'https://eito-tv.github.io/eito-rgb/', action: 'Ver programa',
+        repo: 'eito-tv/eito-rgb', tags: ['TECLADO', 'WINDOWS', 'BETA'], image: 'assets/proyectos/eito-rgb.webp', color: '#ffcb47', links: [{ label: 'Ver el código', url: 'https://github.com/eito-tv/eito-rgb' }] }
+    ],
     projectsInNav: true,   // con proyectos, aparece "Proyectos" en la barra (false = no)
 
     /* ---------- Animaciones ---------- */
