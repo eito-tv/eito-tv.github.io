@@ -1,4 +1,4 @@
-/* Página de EITOX: la puerta, los fondos, la descarga y las cuatro pruebas (mods, sprays, personalizar y reparar).
+/* Página de EITOX: la puerta, los fondos, la descarga y las cinco pruebas (mods, sprays, linterna, mira y autoexec, y reparar).
    Cada parte es independiente: si una falla, las demás siguen. Sin JavaScript la página se lee y se descarga igual. */
 (() => {
   'use strict';
@@ -135,6 +135,9 @@
       guarda(sessionStorage, 'eitox-version', JSON.stringify(v));
     }
     if (!esCelular) $$('.descarga').forEach(a => { a.href = v.url; });
+    // Lo marcado «Llega con la 0.7.0» se quita solo cuando esa versión (o una posterior) ya se puede descargar.
+    const [mayor, menor] = v.tag.split('.').map(Number);
+    if (mayor > 0 || menor >= 7) $$('[data-pronto]').forEach(x => x.remove());
     $$('[data-ficha]').forEach(p => { p.textContent = `Versión ${v.tag} • ${v.mb} MB • Gratis`; });
     if (/^[0-9a-f]{64}$/.test(v.huella)) {
       const c = document.createElement('code');
@@ -198,40 +201,56 @@
     });
   }
 
+  /* ---------- Lo que comparten los sprays y la linterna: la pared y tu imagen ---------- */
+  const carga = src => new Promise((bien, mal) => { const i = new Image(); i.onload = () => bien(i); i.onerror = mal; i.src = src; });
+  const nuevoLienzo = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  /* La pared se dibuja a 320x180 y se agranda sin suavizar. Con lámpara, la del refugio en tramas de puntos; sin ella, alumbrada por igual. */
+  const TRAMA = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function ladrillos(conLampara) {
+    const base = nuevoLienzo(960, 540);
+    const chica = nuevoLienzo(320, 180);
+    const x = chica.getContext('2d'), d = x.createImageData(320, 180), B = [[74, 81, 96], [80, 88, 104], [68, 75, 90], [84, 92, 108], [71, 79, 94]];
+    for (let py = 0; py < 180; py++) for (let px = 0; px < 320; px++) {
+      const f = Math.floor(py / 10), dx = (px + (f % 2 ? 15 : 0)) % 30, dy = py % 10, c = Math.floor((px + (f % 2 ? 15 : 0)) / 30);
+      const junta = dx < 1 || dy < 1, tono = B[(f * 7 + c * 3 + f * c) % 5];
+      const lejos = Math.hypot((px - 160) / 1.7, py - 62) / 118;     // 0 bajo la lámpara, 1 en las esquinas
+      const nivel = Math.max(0, Math.min(6, Math.floor((1.12 - lejos) * 6 + TRAMA[((py & 3) << 2) | (px & 3)] / 16)));
+      const luz = conLampara ? .34 + nivel * .15 : 1.45, calor = conLampara ? nivel * 4 : 8, k = (py * 320 + px) * 4;
+      const v = junta ? [34, 38, 47] : dy === 1 ? tono.map(n => n + 14) : dy === 9 ? tono.map(n => n - 14) : tono;
+      d.data[k] = v[0] * luz + calor * 1.5; d.data[k + 1] = v[1] * luz + calor; d.data[k + 2] = v[2] * luz + calor * .3; d.data[k + 3] = 255;
+    }
+    x.putImageData(d, 0, 0);
+    const b = base.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(chica, 0, 0, 960, 540);
+    return base;
+  }
+  /* Como en el juego: la imagen se guarda a 256 px. */
+  const prepara = (img, cuadros = 1, nitida = false) => {
+    const w = (img.width || img.naturalWidth) / cuadros, h = img.height || img.naturalHeight, e = Math.min(256 / w, 256 / h);
+    const c = nuevoLienzo(256);
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = !nitida; x.imageSmoothingQuality = 'high';
+    const aw = Math.round(w * e), ah = Math.round(h * e);
+    x.drawImage(img, 0, 0, w, h, (256 - aw) >> 1, (256 - ah) >> 1, aw, ah);
+    return c;
+  };
+  /* Tu imagen, elegida o arrastrada: se abre aquí y no se envía a ningún sitio. */
+  function recibe(entrada, zona, usa) {
+    const abre = async archivo => {
+      if (!archivo) return;
+      if (!archivo.type.startsWith('image/')) { aviso('Eso no es una imagen.'); return; }
+      try { usa(prepara(await createImageBitmap(archivo))); }
+      catch (_) { aviso('Tu navegador no pudo abrir esa imagen. Prueba con un PNG o un JPG.'); }
+    };
+    entrada.addEventListener('change', e => { abre(e.target.files[0]); e.target.value = ''; });
+    ['dragover', 'dragenter'].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.add('encima'); }));
+    ['dragleave', 'drop'].forEach(t => zona.addEventListener(t, () => zona.classList.remove('encima')));
+    zona.addEventListener('drop', e => { e.preventDefault(); abre(e.dataTransfer.files[0]); });
+  }
+
   /* ---------- Prueba 2: Sprays ---------- */
   function losSprays() {
-    const lienzo = $('#pared'), g = lienzo.getContext('2d'), muro = $('#muro');
-    const carga = src => new Promise((bien, mal) => { const i = new Image(); i.onload = () => bien(i); i.onerror = mal; i.src = src; });
+    const g = $('#pared').getContext('2d'), muro = $('#muro'), base = ladrillos(true);
+    const PINTA = 330;                                                // lo que ocupa el spray en la pared, pegado a los ladrillos
     let turno = 0;
-    const PINTA = 330;                                                // lo que ocupa el spray en la pared
-    /* La pared se dibuja a 320x180, con la lámpara del refugio en tramas de puntos, y se agranda sin suavizar. */
-    const TRAMA = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-    const base = document.createElement('canvas'); base.width = 960; base.height = 540;
-    const pared = () => {
-      const chica = document.createElement('canvas'); chica.width = 320; chica.height = 180;
-      const x = chica.getContext('2d'), d = x.createImageData(320, 180), B = [[74, 81, 96], [80, 88, 104], [68, 75, 90], [84, 92, 108], [71, 79, 94]];
-      for (let py = 0; py < 180; py++) for (let px = 0; px < 320; px++) {
-        const f = Math.floor(py / 10), dx = (px + (f % 2 ? 15 : 0)) % 30, dy = py % 10, c = Math.floor((px + (f % 2 ? 15 : 0)) / 30);
-        const junta = dx < 1 || dy < 1, tono = B[(f * 7 + c * 3 + f * c) % 5];
-        const lejos = Math.hypot((px - 160) / 1.7, py - 62) / 118;     // 0 bajo la lámpara, 1 en las esquinas
-        const nivel = Math.max(0, Math.min(6, Math.floor((1.12 - lejos) * 6 + TRAMA[((py & 3) << 2) | (px & 3)] / 16)));
-        const luz = .34 + nivel * .15, calor = nivel * 4, k = (py * 320 + px) * 4;
-        const v = junta ? [34, 38, 47] : dy === 1 ? tono.map(n => n + 14) : dy === 9 ? tono.map(n => n - 14) : tono;
-        d.data[k] = v[0] * luz + calor * 1.5; d.data[k + 1] = v[1] * luz + calor; d.data[k + 2] = v[2] * luz + calor * .3; d.data[k + 3] = 255;
-      }
-      x.putImageData(d, 0, 0);
-      const b = base.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(chica, 0, 0, 960, 540);
-      g.drawImage(base, 0, 0);
-    };
-    /* Como en el juego: la imagen se guarda a 256 px y se pinta grande, pegada a los ladrillos. */
-    const prepara = (img, cuadros = 1, nitida = false) => {
-      const w = (img.width || img.naturalWidth) / cuadros, h = img.height || img.naturalHeight, e = Math.min(256 / w, 256 / h);
-      const c = document.createElement('canvas'); c.width = c.height = 256;
-      const x = c.getContext('2d'); x.imageSmoothingEnabled = !nitida; x.imageSmoothingQuality = 'high';
-      const aw = Math.round(w * e), ah = Math.round(h * e);
-      x.drawImage(img, 0, 0, w, h, (256 - aw) >> 1, (256 - ah) >> 1, aw, ah);
-      return c;
-    };
     const pinta = spray => {
       const yo = ++turno;
       g.drawImage(base, 0, 0);
@@ -260,22 +279,68 @@
     const botones = $$('[data-spray]');
     const elige = async id => { const [src, n, nitida] = EJEMPLOS[id]; botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.spray === id))); pinta(prepara(await carga(src), n, nitida)); };
     botones.forEach(b => b.addEventListener('click', () => elige(b.dataset.spray)));
-    const mia = async archivo => {
-      if (!archivo) return;
-      if (!archivo.type.startsWith('image/')) { aviso('Eso no es una imagen. En EITOX también sirven los videos cortos.'); return; }
-      try { const i = await createImageBitmap(archivo); botones.forEach(b => b.setAttribute('aria-pressed', 'false')); pinta(prepara(i)); }
-      catch (_) { aviso('Tu navegador no pudo abrir esa imagen. Prueba con un PNG o un JPG.'); }
-    };
-    $('#mi-imagen').addEventListener('change', e => { mia(e.target.files[0]); e.target.value = ''; });
-    ['dragover', 'dragenter'].forEach(t => muro.addEventListener(t, e => { e.preventDefault(); muro.classList.add('encima'); }));
-    ['dragleave', 'drop'].forEach(t => muro.addEventListener(t, () => muro.classList.remove('encima')));
-    muro.addEventListener('drop', e => { e.preventDefault(); mia(e.dataTransfer.files[0]); });
-    pared();
+    recibe($('#mi-imagen'), muro, i => { botones.forEach(b => b.setAttribute('aria-pressed', 'false')); pinta(i); });
+    g.drawImage(base, 0, 0);
     alVer(muro, () => elige('eito'));
+  }
+
+  /* ---------- Prueba 3: Linterna ---------- */
+  function laLinterna() {
+    const lienzo = $('#haz'), g = lienzo.getContext('2d'), zona = $('#oscuro'), tamano = $('#luz-tamano'), botones = $$('[data-luz]');
+    const clara = ladrillos(false), R = 230, tela = nuevoLienzo(R * 2), haz = nuevoLienzo(R * 2), t = tela.getContext('2d'), h = haz.getContext('2d');
+    const foco = { x: 520, y: 260 };
+    let dibujo = null, aLaVista = false, suya = false, cuadro = 0, antes = 0;
+    /* La luz: un foco gris con tu imagen dentro y la orilla suave. Lo negro no alumbra. */
+    const arma = () => {
+      const orilla = t.createRadialGradient(R, R, R * .8, R, R, R);
+      orilla.addColorStop(0, 'rgba(0,0,0,0)'); orilla.addColorStop(1, '#000');
+      t.fillStyle = '#8c826e'; t.fillRect(0, 0, R * 2, R * 2);
+      if (dibujo) { const l = R * 1.7 * tamano.value / 100; t.imageSmoothingEnabled = dibujo.suave !== false; t.drawImage(dibujo.img, R - l / 2, R - l / 2, l, l); }
+      t.fillStyle = orilla; t.fillRect(0, 0, R * 2, R * 2);
+    };
+    const pinta = () => {
+      const x = Math.round(foco.x - R), y = Math.round(foco.y - R);
+      g.globalCompositeOperation = 'source-over';
+      g.drawImage(clara, 0, 0); g.fillStyle = 'rgba(4,6,12,.93)'; g.fillRect(0, 0, 960, 540);
+      h.globalCompositeOperation = 'source-over'; h.fillStyle = '#000'; h.fillRect(0, 0, R * 2, R * 2); h.drawImage(clara, -x, -y);
+      h.globalCompositeOperation = 'multiply'; h.drawImage(tela, 0, 0);
+      g.globalCompositeOperation = 'lighter'; g.drawImage(haz, x, y); g.drawImage(haz, x, y);
+    };
+    /* Mientras nadie apunta, la luz se pasea despacio; solo si se ve. */
+    const pasea = ahora => {
+      cuadro = 0;
+      if (!aLaVista || suya || quieto() || document.hidden) return;
+      if (ahora - antes > 45) { antes = ahora; foco.x = 520 + Math.sin(ahora / 1900) * 170; foco.y = 260 + Math.sin(ahora / 1300) * 34; pinta(); }
+      cuadro = requestAnimationFrame(pasea);
+    };
+    const anda = () => { if (!cuadro) cuadro = requestAnimationFrame(pasea); };
+    const apunta = e => { const r = lienzo.getBoundingClientRect(), k = Math.max(r.width / 960, r.height / 540); suya = true; foco.x = 480 + (e.clientX - r.left - r.width / 2) / k; foco.y = 270 + (e.clientY - r.top - r.height / 2) / k; pinta(); };
+    lienzo.addEventListener('pointermove', apunta);
+    lienzo.addEventListener('pointerdown', apunta);
+    lienzo.addEventListener('pointerleave', () => { suya = false; anda(); });
+    const usa = (img, suave) => { dibujo = { img, suave }; arma(); pinta(); };
+    const elige = async id => {
+      botones.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.luz === id)));
+      if (id === 'texto') {
+        const c = nuevoLienzo(256), x = c.getContext('2d');
+        await document.fonts.load('96px Silkscreen');
+        x.font = '96px Silkscreen, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#00e5ff';
+        x.fillText('HOLA', 128, 128, 250);
+        usa(c);
+      } else usa(prepara(await carga(id === 'eito' ? 'img/eito.webp' : 'img/objetos/corazon.webp'), 1, id !== 'eito'), id === 'eito');
+    };
+    botones.forEach(b => b.addEventListener('click', () => elige(b.dataset.luz)));
+    tamano.addEventListener('input', () => { arma(); pinta(); });
+    recibe($('#mi-luz'), zona, i => { botones.forEach(b => b.setAttribute('aria-pressed', 'false')); usa(i); });
+    arma(); pinta();
+    alVer(zona, () => elige('corazon'));
+    new IntersectionObserver(([v]) => { aLaVista = v.isIntersecting; anda(); }).observe(zona);
+    document.addEventListener('visibilitychange', anda);
+    $('#animar').addEventListener('click', anda);
   }
   const alVer = (el, hacer) => new IntersectionObserver(([v], o) => { if (v.isIntersecting) { o.disconnect(); hacer(); } }, { threshold: .3 }).observe(el);
 
-  /* ---------- Prueba 3: Personalizar ---------- */
+  /* ---------- Prueba 4: Mira y autoexec ---------- */
   const una = (grupo, boton) => $$('button', grupo).forEach(b => b.setAttribute('aria-pressed', String(b === boton)));
   function losTemas() {
     const vista = $('#vista'), tabs = $$('.temas [role=tab]');
@@ -290,8 +355,7 @@
       t.addEventListener('click', () => abre(t));
       t.addEventListener('keydown', e => { const p = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (p) { e.preventDefault(); abre(tabs[(k + p + tabs.length) % tabs.length], true); } });
     });
-    $$('[data-tema]').filter(a => a.matches('a')).forEach(a => a.addEventListener('click', () => abre($('#tab-' + a.dataset.tema))));
-    $$('.objetos a[href="#personalizar"]:not([data-tema])').forEach(a => a.addEventListener('click', () => abre(tabs[0])));
+    $$('.objetos a[href="#personalizar"]').forEach(a => a.addEventListener('click', () => abre(tabs[0])));
   }
   function laMira() {
     const vista = $('#vista'), COLORES = [['Rojo', '#ff0000'], ['Naranja', '#ff7a00'], ['Amarillo', '#ffe600'], ['Verde', '#00ff3c'], ['Cian', '#00e5ff'], ['Azul', '#0a5bff'], ['Violeta', '#8a2bff'],
@@ -336,7 +400,7 @@
     });
   }
 
-  /* ---------- Prueba 4: Reparar, y el aviso azul ---------- */
+  /* ---------- Prueba 5: Reparar, y el aviso azul ---------- */
   function elTiempo() {
     $('#tiempo').addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -369,6 +433,7 @@
   intenta('fondos', losFondos);
   intenta('mods', losMods);
   intenta('sprays', losSprays);
+  intenta('linterna', laLinterna);
   intenta('temas', losTemas);
   intenta('mira', laMira);
   intenta('contornos', losContornos);

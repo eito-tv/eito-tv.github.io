@@ -28,12 +28,13 @@ def webp(origen, destino, **como):
 
 
 for f in ('municion', 'municion-accion', 'spray', 'spray-accion', 'diana', 'diana-accion', 'libreta', 'libreta-accion', 'tele', 'tele-accion',
-          'caja', 'botiquin', 'pastillas', 'molotov', 'bomba', 'arma', 'arma-disparo'):
+          'linterna', 'caja', 'botiquin', 'pastillas', 'molotov', 'bomba', 'arma', 'arma-disparo'):
     webp(ARTE / f'Pixel/objetos/{f}.png', IMG / f'objetos/{f}.webp')
-for f in ('inicio', 'mods', 'sprays', 'personalizar', 'fondos', 'reparar', 'carpetas', 'abrir', 'opinar', 'estrella', 'paquetes', 'ajustes'):
+for f in ('inicio', 'mods', 'sprays', 'personalizar', 'fondos', 'reparar', 'carpetas', 'abrir', 'opinar', 'estrella', 'paquetes', 'ajustes', 'linterna', 'steam'):
     webp(ARTE / f'Pixel/menu/{f}.png', IMG / f'menu/{f}.webp')
 for f in ('mira', 'contornos', 'frases', 'raton', 'sonido', 'fluidez'):
     webp(ARTE / f'Pixel/temas/{f}.png', IMG / f'temas/{f}.webp')
+webp(ARTE / 'Pixel/editor/corazon.png', IMG / 'objetos/corazon.webp')
 for f in (ARTE / 'Pixel/escenas').glob('*.png'):
     webp(f, IMG / f'franjas/{f.stem}.webp')
 for f in ('survivor', 'health_med', 'corredor', 'hurt', 'infected', 'witch_idle', 'ghost', 'item'):
@@ -56,8 +57,9 @@ for f in FONDOS.glob('*.mp4'):
     if f.stem != 'puerta':
         webp(mini, IMG / f'fondos/{f.stem}-mini.webp', quality=80, method=6)
 
-for f in ('mis-mods', 'paquetes', 'sprays', 'mira', 'contornos', 'menu-del-juego', 'volver-atras', 'reparar'):
-    webp(EITOX / f'docs/screenshots/{f}.png', IMG / f'capturas/{f}.webp')
+for f in ('mis-mods', 'paquetes', 'sprays', 'mira', 'contornos', 'menu-del-juego', 'volver-atras', 'reparar', 'linterna', 'steam', 'frases', 'menu-editor'):
+    if (EITOX / f'docs/screenshots/{f}.png').exists():   # «menu-editor» se hace aparte: EITOX.exe --screenshots, página Backgrounds
+        webp(EITOX / f'docs/screenshots/{f}.png', IMG / f'capturas/{f}.webp')
 
 webp(Image.open(EITOX / 'docs/portada/campanas.gif').convert('RGB'), IMG / 'capturas/inicio.webp')   # el primer cuadro: No Mercy
 

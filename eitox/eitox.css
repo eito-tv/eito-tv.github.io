@@ -1,6 +1,6 @@
 /* Página de EITOX. Colores, letras y medidas salen de la propia aplicación (Themes/Theme.xaml).
    Índice: 1 base · 2 botones · 3 puerta y barra del celular · 4 menú lateral · 5 inicio · 6 hojas y paneles
-           7 mis mods · 8 sprays · 9 personalizar · 10 menú, reparar, seguridad y Eito · 11 instalar, preguntas y final
+           7 mis mods · 8 sprays y linterna · 9 mira y autoexec · 10 menú, reparar, seguridad y Eito · 11 instalar, preguntas y final
            12 tamaños de pantalla · 13 sin animaciones · 14 tiras de dibujos (las genera la receta de scripts/eitox) */
 
 /* ---------- 1. Base ---------- */
@@ -162,6 +162,10 @@ h2{font-size:24px;line-height:1.2}
 .foto-real{display:block;width:100%;padding:0;cursor:zoom-in}
 .foto-real:hover{border-color:var(--borde)}
 
+/* Lo que todavía no viene en la descarga: eitox.js lo quita solo cuando se publique la 0.7.0 */
+.cab h2:has(+.nueva){display:inline-block;margin-right:14px}
+.nueva{display:inline-block;vertical-align:3px;padding:0 9px 1px;border:2px solid var(--ambar);background:var(--fondo);color:var(--ambar);font-size:14px;font-weight:500}
+
 /* ---------- 7. Mis mods ---------- */
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;counter-reset:paso}
 .pasos li{counter-increment:paso;position:relative;padding:18px 18px 18px 64px;border:2px solid var(--linea);background:var(--sup);color:var(--suave)}
@@ -204,7 +208,10 @@ h2{font-size:24px;line-height:1.2}
 .b:has(input:focus-visible){outline:3px solid var(--cian);outline-offset:3px}
 .ejemplos,.fichas{display:flex;flex-wrap:wrap;gap:8px}
 
-/* ---------- 9. Personalizar ---------- */
+#oscuro canvas{cursor:crosshair}
+#oscuro .ob{left:4%;right:auto;bottom:14px;--k:1.7;opacity:1;transform:scaleX(-1);pointer-events:none}
+
+/* ---------- 9. Mira y autoexec ---------- */
 .taller{display:grid;grid-template-columns:132px minmax(0,1.5fr) minmax(280px,1fr);gap:14px;margin-top:14px}
 .temas{display:grid;gap:10px}
 .temas button{display:grid;justify-items:center;align-content:center;gap:10px;min-height:116px;border:2px solid var(--linea);background:var(--sup);font-size:16px;cursor:pointer}
@@ -425,7 +432,8 @@ dialog p{margin-top:10px;color:var(--suave)}
 .ob-spray{--k:2;width:calc(70px*var(--k));height:calc(70px*var(--k));background-image:url(img/objetos/spray.webp);background-size:calc(1540px*var(--k)) auto;--fin:calc(-1540px*var(--k));animation:tira 1826ms steps(22) infinite}
 .ob-diana{--k:2;width:calc(70px*var(--k));height:calc(70px*var(--k));background-image:url(img/objetos/diana.webp);background-size:calc(1540px*var(--k)) auto;--fin:calc(-1540px*var(--k));animation:tira 1826ms steps(22) infinite}
 .ob-libreta{--k:2;width:calc(71px*var(--k));height:calc(71px*var(--k));background-image:url(img/objetos/libreta.webp);background-size:calc(1562px*var(--k)) auto;--fin:calc(-1562px*var(--k));animation:tira 1826ms steps(22) infinite}
-.ob-tele{--k:2;width:calc(76px*var(--k));height:calc(76px*var(--k));background-image:url(img/objetos/tele.webp);background-size:calc(1672px*var(--k)) auto;--fin:calc(-1672px*var(--k));animation:tira 1826ms steps(22) infinite}
+.ob-tele{--k:2;width:calc(78px*var(--k));height:calc(78px*var(--k));background-image:url(img/objetos/tele.webp);background-size:calc(1716px*var(--k)) auto;--fin:calc(-1716px*var(--k));animation:tira 1826ms steps(22) infinite}
+.ob-linterna{--k:2;width:calc(58px*var(--k));height:calc(58px*var(--k));background-image:url(img/objetos/linterna.webp);background-size:calc(1276px*var(--k)) auto;--fin:calc(-1276px*var(--k));animation:tira 1826ms steps(22) infinite}
 .ob-caja{--k:2;width:calc(75px*var(--k));height:calc(75px*var(--k));background-image:url(img/objetos/caja.webp);background-size:calc(1650px*var(--k)) auto;--fin:calc(-1650px*var(--k));animation:tira 1826ms steps(22) infinite}
 .ob-botiquin{--k:2;width:calc(62px*var(--k));height:calc(62px*var(--k));background-image:url(img/objetos/botiquin.webp);background-size:calc(1364px*var(--k)) auto;--fin:calc(-1364px*var(--k));animation:tira 1826ms steps(22) infinite}
 .ob-pastillas{--k:2;width:calc(56px*var(--k));height:calc(56px*var(--k));background-image:url(img/objetos/pastillas.webp);background-size:calc(1232px*var(--k)) auto;--fin:calc(-1232px*var(--k));animation:tira 1826ms steps(22) infinite}
@@ -435,7 +443,7 @@ a:hover>.ob-municion,a:focus-visible>.ob-municion{background-image:url(img/objet
 a:hover>.ob-spray,a:focus-visible>.ob-spray{background-image:url(img/objetos/spray-accion.webp);background-size:calc(840px*var(--k)) auto;--fin:calc(-840px*var(--k));animation:tira 996ms steps(12) infinite}
 a:hover>.ob-diana,a:focus-visible>.ob-diana{background-image:url(img/objetos/diana-accion.webp);background-size:calc(840px*var(--k)) auto;--fin:calc(-840px*var(--k));animation:tira 996ms steps(12) infinite}
 a:hover>.ob-libreta,a:focus-visible>.ob-libreta{background-image:url(img/objetos/libreta-accion.webp);background-size:calc(852px*var(--k)) auto;--fin:calc(-852px*var(--k));animation:tira 996ms steps(12) infinite}
-a:hover>.ob-tele,a:focus-visible>.ob-tele{background-image:url(img/objetos/tele-accion.webp);background-size:calc(1444px*var(--k)) auto;--fin:calc(-1444px*var(--k));animation:tira 1577ms steps(19) infinite}
+a:hover>.ob-tele,a:focus-visible>.ob-tele{background-image:url(img/objetos/tele-accion.webp);background-size:calc(1482px*var(--k)) auto;--fin:calc(-1482px*var(--k));animation:tira 1577ms steps(19) infinite}
 .ob-spray-accion{--k:2;width:calc(70px*var(--k));height:calc(70px*var(--k));background-image:url(img/objetos/spray-accion.webp);background-size:calc(840px*var(--k)) auto;--fin:calc(-840px*var(--k));animation:tira 996ms steps(12) infinite}
 .ob-blanco{--k:1;width:calc(70px*var(--k));height:calc(70px*var(--k));background-image:url(img/objetos/diana.webp);background-size:calc(1540px*var(--k)) auto;--fin:calc(-1540px*var(--k))}
 .ob-arma{--k:1;width:calc(150px*var(--k));height:calc(100px*var(--k));background-image:url(img/objetos/arma.webp);background-size:calc(150px*var(--k)) auto;--fin:calc(-150px*var(--k))}
@@ -448,6 +456,8 @@ a:hover>.ob-tele,a:focus-visible>.ob-tele{background-image:url(img/objetos/tele-
 .ic-inicio{background-image:url(img/menu/inicio.webp);background-size:192px 32px;--fin:-192px;--n:6;--t:660ms}
 .ic-mods{background-image:url(img/menu/mods.webp);background-size:160px 32px;--fin:-160px;--n:5;--t:550ms}
 .ic-sprays{background-image:url(img/menu/sprays.webp);background-size:192px 32px;--fin:-192px;--n:6;--t:660ms}
+.ic-linterna{background-image:url(img/menu/linterna.webp);background-size:192px 32px;--fin:-192px;--n:6;--t:660ms}
+.ic-steam{background-image:url(img/menu/steam.webp);background-size:160px 32px;--fin:-160px;--n:5;--t:550ms}
 .ic-personalizar{background-image:url(img/menu/personalizar.webp);background-size:160px 32px;--fin:-160px;--n:5;--t:550ms}
 .ic-fondos{background-image:url(img/menu/fondos.webp);background-size:160px 32px;--fin:-160px;--n:5;--t:550ms}
 .ic-reparar{background-image:url(img/menu/reparar.webp);background-size:160px 32px;--fin:-160px;--n:5;--t:550ms}
@@ -466,6 +476,11 @@ a:hover>.ob-tele,a:focus-visible>.ob-tele{background-image:url(img/objetos/tele-
 .cab-mods::before{background-image:url(img/franjas/mods.webp)}.cab-mods::after{background-image:url(img/franjas/mods-frente.webp);background-size:2560px 88px;--fin:-2560px;animation:tira 2000ms steps(4) infinite}
 .cab-paquetes::before{background-image:url(img/franjas/paquetes.webp)}.cab-paquetes::after{background-image:url(img/franjas/paquetes-frente.webp);background-size:2560px 88px;--fin:-2560px;animation:tira 2000ms steps(4) infinite}
 .cab-personalizar::before{background-image:url(img/franjas/personalizar.webp)}.cab-personalizar::after{background-image:url(img/franjas/personalizar-frente.webp);background-size:2560px 88px;--fin:-2560px;animation:tira 2000ms steps(4) infinite}
+.cab-linterna::before{background-image:url(img/franjas/linterna.webp)}.cab-linterna::after{background-image:url(img/franjas/linterna-luz.webp);-webkit-mask:radial-gradient(circle 46px at var(--x) 46px,#000 96%,transparent);mask:radial-gradient(circle 46px at var(--x) 46px,#000 96%,transparent);--x:380px;animation:alumbra 6s steps(40) infinite alternate}
+@property --x{syntax:"<length>";inherits:false;initial-value:380px}
+@keyframes alumbra{from{--x:230px}to{--x:590px}}
+.cab-steam::before{background-image:url(img/franjas/steam.webp)}.cab-steam::after{background-image:url(img/franjas/steam-luz.webp);-webkit-mask:linear-gradient(#000,#000) 244px 0/60px 88px no-repeat;mask:linear-gradient(#000,#000) 244px 0/60px 88px no-repeat;animation:cartel 6s steps(5) infinite}
+@keyframes cartel{to{-webkit-mask-position:604px 0;mask-position:604px 0}}
 .cab-reparar::before{background-image:url(img/franjas/reparar.webp)}.cab-reparar::after{background-image:url(img/franjas/reparar-frente.webp);background-size:2560px 88px;--fin:-2560px;animation:tira 2000ms steps(4) infinite}
 .cab-ajustes::before{background-image:url(img/franjas/ajustes.webp)}.cab-ajustes::after{background-image:url(img/franjas/ajustes-frente.webp);background-size:2560px 88px;--fin:-2560px;animation:tira 2000ms steps(4) infinite}
 .cab-opinar::before{background-image:url(img/franjas/opinar.webp)}.cab-opinar::after{background-image:url(img/franjas/opinar-frente.webp);background-size:2560px 88px;--fin:-2560px;animation:tira 2000ms steps(4) infinite}
