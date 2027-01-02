@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "generatedAt": "2027-01-02T10:24:54Z",
+ "platforms": {
+  "discord": {
+   "ok": true,
+   "updatedAt": "2027-01-02T10:24:54Z",
+   "stats": {
+    "members": 1898,
+    "online": 73
+   }
+  },
+  "youtube": {
+   "ok": true,
+   "updatedAt": "2027-01-02T10:24:54Z",
+   "stats": {
+    "subscribers": 4780,
+    "videos": 12,
+    "views": 453309
+   }
+  },
+  "github": {
+   "ok": true,
+   "updatedAt": "2027-01-02T10:24:54Z",
+   "stats": {
+    "stars": 19,
+    "repos": 8,
+    "followers": 4,
+    "repo:Autoexec-sencillon": 13,
+    "repo:eito-tv.github.io": 1,
+    "repo:EITOX": 1,
+    "repo:limpiador-eito": 3,
+    "repo:Todo-de-mi-Left": 1
+   }
+  }
+ }
+}
