@@ -162,9 +162,6 @@ h2{font-size:24px;line-height:1.2}
 .foto-real{display:block;width:100%;padding:0;cursor:zoom-in}
 .foto-real:hover{border-color:var(--borde)}
 
-/* Lo que todavía no viene en la descarga: eitox.js lo quita solo cuando se publique la 0.7.0 */
-.cab h2:has(+.nueva){display:inline-block;margin-right:14px}
-.nueva{display:inline-block;vertical-align:3px;padding:0 9px 1px;border:2px solid var(--ambar);background:var(--fondo);color:var(--ambar);font-size:14px;font-weight:500}
 
 /* ---------- 7. Mis mods ---------- */
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px;counter-reset:paso}

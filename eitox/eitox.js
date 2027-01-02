@@ -135,9 +135,6 @@
       guarda(sessionStorage, 'eitox-version', JSON.stringify(v));
     }
     if (!esCelular) $$('.descarga').forEach(a => { a.href = v.url; });
-    // Lo marcado «Llega con la 0.7.0» se quita solo cuando esa versión (o una posterior) ya se puede descargar.
-    const [mayor, menor] = v.tag.split('.').map(Number);
-    if (mayor > 0 || menor >= 7) $$('[data-pronto]').forEach(x => x.remove());
     $$('[data-ficha]').forEach(p => { p.textContent = `Versión ${v.tag} • ${v.mb} MB • Gratis`; });
     if (/^[0-9a-f]{64}$/.test(v.huella)) {
       const c = document.createElement('code');
